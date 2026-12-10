@@ -16,7 +16,7 @@
  *     You should have received a copy of the GNU General Public License
  */
 
-import { test } from '../util/fixtures';
+import { selectComboboxOption, test } from '../util/fixtures';
 import {
   APIRequestContext,
   expect,
@@ -52,24 +52,6 @@ const getRecordIdFromUpdatePageUrl = (page: Page) => {
   const url = page.url(); // /diva-output/:id/update
   const segments = url.split('/');
   return segments[segments.length - 2];
-};
-
-const selectComboboxOption = async (
-  scope: Locator,
-  comboboxName: string,
-  optionName: string,
-  filterText = optionName,
-) => {
-  const combobox = scope.getByRole('combobox', {
-    name: comboboxName,
-    exact: true,
-  });
-
-  await combobox.click();
-  const filter = scope.getByRole('textbox', { name: /Filtrera alternativ/i });
-  await filter.fill(filterText);
-  await filter.press('Enter');
-  await expect(combobox).toContainText(optionName);
 };
 
 const createOutputOfType = async (

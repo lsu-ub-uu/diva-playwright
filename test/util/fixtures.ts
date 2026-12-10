@@ -2,6 +2,7 @@ import { faker } from '@faker-js/faker';
 import {
   APIRequestContext,
   test as base,
+  expect,
   Locator,
   type Page,
 } from '@playwright/test';
@@ -64,6 +65,24 @@ export const getByDefinitionTerm = (parent: Page | Locator, dtText: string) => {
   return parent.locator(
     `xpath=//dt[.='${dtText}']/following-sibling::dd[preceding-sibling::dt[1][.='${dtText}']]`,
   );
+};
+
+export const selectComboboxOption = async (
+  scope: Locator,
+  comboboxName: string,
+  optionName: string,
+  filterText = optionName,
+) => {
+  const combobox = scope.getByRole('combobox', {
+    name: comboboxName,
+    exact: true,
+  });
+
+  await combobox.click();
+  const filter = scope.getByRole('textbox', { name: /Filtrera alternativ/i });
+  await filter.fill(filterText);
+  await filter.press('Enter');
+  await expect(combobox).toContainText(optionName);
 };
 
 export const test = base.extend<Fixtures, WorkerFixtures>({
