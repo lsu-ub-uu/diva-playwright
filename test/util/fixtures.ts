@@ -9,7 +9,7 @@ import {
 import fs from 'fs';
 import path from 'path';
 import { createDivaOutput } from '../testData/divaOutput';
-import type { DataGroup } from './coraTypes';
+import type { DataGroup, RecordWrapper } from './coraTypes';
 import { getFirstDataAtomicValueWithNameInData } from './coraUtils';
 
 interface CoraData {
@@ -52,18 +52,18 @@ interface CustomPage extends Page {
 
 interface WorkerFixtures {
   authtoken: string;
+  divaOutputFactory: (xmlFile: string) => Promise<DataGroup>;
 }
 
 interface Fixtures {
   page: CustomPage;
   divaOutput: DataGroup;
-  divaOutputFactory: (xmlFile: string) => Promise<DataGroup>;
   ultimateDivaOutput: DataGroup;
 }
 
 export const getByDefinitionTerm = (parent: Page | Locator, dtText: string) => {
   return parent.locator(
-    `xpath=//dt[.='${dtText}']/following-sibling::dd[preceding-sibling::dt[1][.='${dtText}']]`,
+    `xpath=.//dt[.='${dtText}']/following-sibling::dd[preceding-sibling::dt[1][.='${dtText}']]`,
   );
 };
 
@@ -108,7 +108,9 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
   },
 
   authtoken: [
-    async ({ browser }, use) => {
+    // Playwright requires fixture parameters to be destructured.
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, use) => {
       const deploymentInfoRes = await fetch(`${CORA_API_URL}/`, {
         headers: {
           Accept: 'application/vnd.cora.deploymentInfo+json',
@@ -170,46 +172,67 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     });
   },
 
-  divaOutputFactory: async ({ request, authtoken }, use) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let responseBody: any;
+  divaOutputFactory: [
+    async ({ playwright, authtoken }, use) => {
+      const request = await playwright.request.newContext();
+      const deleteUrls: string[] = [];
 
-    const createDivaOutputRecord = async (xmlFile: string) => {
-      const xml = fs.readFileSync(
-        path.join(__dirname, `../testData/validationTypes/${xmlFile}`),
-        'utf-8',
-      );
+      const createDivaOutputRecord = async (xmlFile: string) => {
+        const xml = fs.readFileSync(
+          path.join(__dirname, `../testData/validationTypes/${xmlFile}`),
+          'utf-8',
+        );
 
-      const response = await request.post(
-        `${CORA_API_URL}/record/diva-output`,
-        {
-          data: xml,
-          headers: {
-            Accept: 'application/vnd.cora.record+json',
-            'Content-Type': 'application/vnd.cora.recordgroup+xml',
-            Authtoken: authtoken,
+        const response = await request.post(
+          `${CORA_API_URL}/record/diva-output`,
+          {
+            data: xml,
+            headers: {
+              Accept: 'application/vnd.cora.record+json',
+              'Content-Type': 'application/vnd.cora.recordgroup+xml',
+              Authtoken: authtoken,
+            },
           },
-        },
-      );
+        );
 
-      if (!response.ok()) {
+        if (!response.ok()) {
+          throw new Error(
+            `Failed to create diva output: ${await response.text()}`,
+          );
+        }
+
+        const responseBody: RecordWrapper = await response.json();
+        deleteUrls.push(responseBody.record.actionLinks.delete.url);
+        return responseBody.record.data;
+      };
+
+      const failures: string[] = [];
+      try {
+        await use(createDivaOutputRecord);
+      } finally {
+        try {
+          for (const url of deleteUrls) {
+            const response = await request.delete(url, {
+              headers: { Authtoken: authtoken },
+            });
+            if (!response.ok()) {
+              failures.push(
+                `${url}: ${response.status()} ${await response.text()}`,
+              );
+            }
+          }
+        } finally {
+          await request.dispose();
+        }
+      }
+      if (failures.length > 0) {
         throw new Error(
-          `Failed to create diva output: ${await response.text()}`,
+          `Failed to delete diva outputs:\n${failures.join('\n')}`,
         );
       }
-
-      responseBody = await response.json();
-      return responseBody.record.data as DataGroup;
-    };
-
-    await use(createDivaOutputRecord);
-
-    if (responseBody) {
-      await request.delete(responseBody.record.actionLinks.delete.url, {
-        headers: { Authtoken: authtoken },
-      });
-    }
-  },
+    },
+    { scope: 'worker' },
+  ],
 
   ultimateDivaOutput: async ({ request, authtoken }, use) => {
     // Set up

@@ -86,3 +86,10 @@ export function getFirstDataGroupWithNameInData(
 
   return firstMatchingDataGroup;
 }
+
+export function getRecordId(dataGroup: DataGroup): string {
+  return getFirstDataAtomicValueWithNameInData(
+    getFirstDataGroupWithNameInData(dataGroup, 'recordInfo'),
+    'id',
+  );
+}

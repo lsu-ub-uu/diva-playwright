@@ -21,12 +21,6 @@
 		<languageTerm authority="iso639-2b" type="code">ger</languageTerm>
 	</language>
 	<genre type="contentType">ref</genre>
-	<originInfo>
-		<dateIssued>
-			<year>2025</year>
-		</dateIssued>
-	</originInfo>
-	<classification authority="ssif" repeatId="0">1</classification>
     <titleInfo lang="ger">
         <title>TestTitle</title>
         <subtitle>TestSubtitle</subtitle>
@@ -35,4 +29,170 @@
         <title>Svensk titel</title>
         <subtitle>Svensk undertitel</subtitle>
     </titleInfo>
+	<name type="personal" repeatId="0">
+        <namePart type="family">Doe</namePart>
+        <namePart type="given">Jane</namePart>
+		<namePart type="date">1980</namePart>
+		<nameIdentifier type="orcid">0000-0001-2345-6789</nameIdentifier>
+		<nameIdentifier type="localId">id123</nameIdentifier>
+        <role repeatId="0">
+            <roleTerm>aut</roleTerm>
+        </role>
+		<affiliation repeatId="0">
+			<namePart>Example University</namePart>
+			<identifier type="ror">04aj4c181</identifier>
+			<country>se</country>
+			<description>researchGroup</description>
+		</affiliation>
+    </name>
+	<name type="personal" repeatId="1">
+        <namePart type="family">Doe</namePart>
+        <namePart type="given">Jack</namePart>
+		<namePart type="date">1980</namePart>
+		<nameIdentifier type="orcid">0000-0001-2345-6789</nameIdentifier>
+		<nameIdentifier type="localId">id123</nameIdentifier>
+        <role repeatId="0">
+            <roleTerm>aft</roleTerm>
+        </role>
+		<affiliation repeatId="0">
+			<namePart>Example University</namePart>
+			<identifier type="ror">04aj4c181</identifier>
+			<country>se</country>
+			<description>researchGroup</description>
+		</affiliation>
+    </name>
+	<name type="personal" repeatId="2">
+        <namePart type="family">Doe</namePart>
+        <namePart type="given">Jackson</namePart>
+		<namePart type="date">1980</namePart>
+		<nameIdentifier type="orcid">0000-0001-2345-6789</nameIdentifier>
+		<nameIdentifier type="localId">id123</nameIdentifier>
+        <role repeatId="0">
+            <roleTerm>aqt</roleTerm>
+        </role>
+		<affiliation repeatId="0">
+			<namePart>Example University</namePart>
+			<identifier type="ror">04aj4c181</identifier>
+			<country>se</country>
+			<description>researchGroup</description>
+		</affiliation>
+    </name>
+		<name type="personal" repeatId="3">
+        <namePart type="family">Doe</namePart>
+        <namePart type="given">Jaxon</namePart>
+		<namePart type="date">1980</namePart>
+		<nameIdentifier type="orcid">0000-0001-2345-6789</nameIdentifier>
+		<nameIdentifier type="localId">id123</nameIdentifier>
+        <role repeatId="0">
+            <roleTerm>aui</roleTerm>
+        </role>
+		<affiliation repeatId="0">
+			<namePart>Example University</namePart>
+			<identifier type="ror">04aj4c181</identifier>
+			<country>se</country>
+			<description>researchGroup</description>
+		</affiliation>
+    </name>
+	<name type="corporate" repeatId="0">
+		<role repeatId="0">
+            <roleTerm>aut</roleTerm>
+        </role>
+        <namePart>Example Corp</namePart>
+		<identifier type="ror">04aj4c181</identifier>
+		<description>researchGroup</description>
+    </name>
+	<note type="creatorCount">2</note>
+	<physicalDescription>
+		<extent unit="pages">1 page</extent>
+	</physicalDescription>
+	<abstract lang="eng" repeatId="0">A short description of the report.</abstract>
+	<subject lang="eng" repeatId="0">
+		<topic>Example topic</topic>
+	</subject>
+		<subject lang="eng" repeatId="1">
+		<topic>Other topic</topic>
+	</subject>
+	<originInfo>
+		<dateIssued>
+			<year>2025</year>
+			<month>06</month>
+			<day>15</day>
+		</dateIssued>
+		<dateOther type="online" repeatId="0">
+			<year>2025</year>
+			<month>06</month>
+			<day>15</day>
+		</dateOther>
+		<name type="corporate" otherType="publisher" repeatId="0">
+			<namePart type="publisher">Example Corp</namePart>
+			<namePart type="imprint">Other Corp</namePart>
+			<place>
+				<placeTerm>Example City</placeTerm>
+			</place>
+			<role>
+				<roleTerm>pbl</roleTerm>
+			</role>
+		</name>
+	</originInfo>
+	<classification authority="ssif" repeatId="0">1</classification>
+	<subject authority="sdg" repeatId="0">
+		<topic>sdg1</topic>
+	</subject>
+	<identifier repeatId="0" type="isbn" displayLabel="print">978-91-0-012345-6</identifier>
+	<identifier type="isrn">123-123</identifier>
+	<identifier type="doi">10.1234/example-report</identifier>
+    <identifier type="openAlex">W1234567890</identifier>
+    <identifier repeatId="0" type="se-libr">123423</identifier>
+    <identifier type="archiveNumber">ARCH-2025-001</identifier>
+    <identifier type="localId">REPORT-2025-001</identifier>
+    <identifier repeatId="0" type="doi" displayLabel="invalid">AAAAAAAAA</identifier>
+	<location repeatId="0">
+		<url>www.test.se</url>
+		<displayLabel>Test url</displayLabel>
+	</location>
+	<location displayLabel="orderLink" repeatId="0">
+		<url>www.test.se</url>
+		<displayLabel>Test url</displayLabel>
+	</location>
+	<note type="external">test note</note>
+	<relatedItem repeatId="0" otherType="text" type="series">
+		<titleInfo>
+			<title>Example Series Title</title>
+			<subtitle>Example Series Subtitle</subtitle>
+		</titleInfo>
+			<identifier type="issn" displayLabel="pissn">1234-5678</identifier>
+			<identifier type="issn" displayLabel="eissn">1234-5678</identifier>
+			<partNumber>1</partNumber>
+	</relatedItem>
+	<relatedItem repeatId="1" type="researchData">
+		<titleInfo>
+			<title>Example Research Data Title</title>
+			<subtitle>Example Research Data Subtitle</subtitle>
+		</titleInfo>
+		<location repeatId="0">
+			<url>www.test.se</url>
+			<displayLabel>Test url</displayLabel>
+		</location>
+		<identifier type="doi">10.1234/example-research-data</identifier>
+	</relatedItem>
+	<relatedItem repeatId="2" otherType="text" type="project">
+		<titleInfo>
+			<title>Example Project Title</title>
+			<subtitle>Example Project Subtitle</subtitle>
+		</titleInfo>
+		<identifier type="project">example-project</identifier>
+	</relatedItem>
+	<name type="corporate" otherType="funder" repeatId="0">
+		<namePart type="funder">Example Funder</namePart>
+		<role>
+			<roleTerm>fnd</roleTerm>
+		</role>
+	</name>
+	<relatedItem repeatId="0" type="initiative">
+		<sfo>diabetes</sfo>
+	</relatedItem>
+	<adminInfo>
+		<note type="internal">internal note</note>
+		<reviewed>true</reviewed>
+	</adminInfo>
 </output>
