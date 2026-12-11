@@ -9,10 +9,15 @@ test.describe('Create from DOI', () => {
   testCreateFromDoiSuccess(
     'Article in scientific journal',
     'publication_journal-article',
+    '10.1000/success',
   );
-  testCreateFromDoiSuccess('Report', 'publication_report');
+  testCreateFromDoiSuccess('Report', 'publication_report', '10.1001/success');
 
-  function testCreateFromDoiSuccess(name: string, validationType: string) {
+  function testCreateFromDoiSuccess(
+    name: string,
+    validationType: string,
+    doi: string,
+  ) {
     test(`Create from DOI successfully for ${name}`, async ({
       page,
       request,
@@ -28,7 +33,7 @@ test.describe('Create from DOI', () => {
       const dialog = page.getByRole('dialog');
       await dialog
         .getByRole('textbox', { name: 'identifierDoiTextVarText' })
-        .fill('10.1000/success');
+        .fill(doi);
       await dialog
         .getByRole('button', { name: 'divaClient_fetchText' })
         .click();
