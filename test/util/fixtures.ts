@@ -384,3 +384,15 @@ async function createRecordFromXML(
 const base64Encode = (str: string) => {
   return Buffer.from(str).toString('base64');
 };
+
+// 'diva-course'
+// 'diva-project'
+// 'diva-journal'
+// 'diva-series'
+// 'diva-funder'
+// 'diva-publisher'
+// 'diva-organisation'
+// 'diva-subject'
+// 'diva-programme'
+// 'diva-localLabel'
+// 'diva-person'
