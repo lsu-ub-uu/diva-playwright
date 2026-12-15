@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { createUrl } from '../util/createUrl';
+import { getRecordId } from '../util/coraUtils';
 import { getByDefinitionTerm } from '../util/fixtures';
 import { test } from './divaOutput.fixtures';
 
@@ -314,5 +315,72 @@ test.describe('View output', () => {
     test('shows a degree project', async ({ page }) => {
       await expect(page.getByText('Doe', { exact: true })).toBeVisible();
     });
+  });
+
+  test('shows linked data for Degree project', async ({
+    page,
+    divaOutputDegreeProjectLinkedData,
+  }) => {
+    await page.goto(
+      createUrl(
+        `/diva-output/${getRecordId(divaOutputDegreeProjectLinkedData)}`,
+      ),
+    );
+
+    await expect(page.getByDefinitionTerm('Course/subject'), {
+      message: 'Shows linked course',
+    }).toHaveText('Egyptology');
+    await expect(page.getByDefinitionTerm('Degree programme'), {
+      message: 'Shows linked programme',
+    }).toHaveText('Archaeology programme');
+  });
+
+  test('Shows linked data for Report', async ({
+    page,
+    divaOutputReportLinkedData,
+  }) => {
+    await page.goto(
+      createUrl(`/diva-output/${getRecordId(divaOutputReportLinkedData)}`),
+    );
+
+    await expect(page.getByDefinitionTerm('Publication'), {
+      message: 'Shows linked publisher',
+    }).toHaveText('My Linked Publisher');
+
+    await expect(page.getByRole('heading', { name: 'Subject', exact: true }), {
+      message: 'Shows linked subject',
+    }).toBeVisible();
+
+    const ssifLink = page
+      .getByRole('list', { name: 'Subject' })
+      .getByRole('link', { name: 'Microbiology' });
+    await expect(ssifLink, { message: 'Shows linked subject' }).toBeVisible();
+    await expect(ssifLink).toHaveAttribute(
+      'href',
+      /subjectLinkedRecordIdSearchTerm=diva-subject_\d+$/,
+    );
+
+    await expect(page.getByDefinitionTerm('Series'), {
+      message: 'Shows linked series',
+    }).toHaveText(
+      'Lecture Notes in Computer Science: Artificial Intelligence and Bioinformatics',
+    );
+
+    await expect(page.getByDefinitionTerm('Project'), {
+      message: 'Shows linked projects',
+    }).toHaveText(
+      'Deep Learning for Time Series Forecasting: The Electric Load Case',
+    );
+
+    const localLabelLink = page
+      .getByRole('list', { name: 'Local lable' })
+      .getByRole('link', { name: 'Extra viktig publikation' });
+    await expect(localLabelLink, {
+      message: 'Shows linked local label',
+    }).toBeVisible();
+    await expect(localLabelLink).toHaveAttribute(
+      'href',
+      /localLabelLinkedRecordIdSearchTerm=diva-localLabel_\d+$/,
+    );
   });
 });

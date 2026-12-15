@@ -16,16 +16,11 @@
  *     You should have received a copy of the GNU General Public License
  */
 
-import { selectComboboxOption, test } from '../util/fixtures';
-import {
-  APIRequestContext,
-  expect,
-  type Locator,
-  type Page,
-} from '@playwright/test';
 import { faker } from '@faker-js/faker';
-import { createUrl } from '../util/createUrl';
+import { APIRequestContext, expect, type Page } from '@playwright/test';
 import { validationTypes } from '../testData/validationTypes/validationTypes';
+import { createUrl } from '../util/createUrl';
+import { selectComboboxOption, test } from '../util/fixtures';
 
 const VALIDATION_TYPES_WITH_POPULAR_GENRE_CONTENT_TYPE = [
   'publication_newspaper-article',

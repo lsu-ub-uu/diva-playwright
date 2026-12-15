@@ -58,7 +58,8 @@ interface WorkerFixtures {
 interface Fixtures {
   page: CustomPage;
   divaOutput: DataGroup;
-  ultimateDivaOutput: DataGroup;
+  divaOutputReportLinkedData: DataGroup;
+  divaOutputDegreeProjectLinkedData: DataGroup;
 }
 
 export const getByDefinitionTerm = (parent: Page | Locator, dtText: string) => {
@@ -234,7 +235,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     { scope: 'worker' },
   ],
 
-  ultimateDivaOutput: async ({ request, authtoken }, use) => {
+  divaOutputReportLinkedData: async ({ request, authtoken }, use) => {
     // Set up
     const { id: publisherId, delete: deletePublisher } =
       await createRecordFromXML(
@@ -251,21 +252,6 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       authtoken,
     );
 
-    const { id: courseId, delete: deleteCourse } = await createRecordFromXML(
-      request,
-      '../testData/course.xml',
-      'diva-course',
-      authtoken,
-    );
-
-    const { id: programmeId, delete: deleteProgramme } =
-      await createRecordFromXML(
-        request,
-        '../testData/programme.xml',
-        'diva-programme',
-        authtoken,
-      );
-
     const { id: localLabelId, delete: deleteLocalLabel } =
       await createRecordFromXML(
         request,
@@ -274,7 +260,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
         authtoken,
       );
 
-    const { id: journalId, delete: deleteJournal } = await createRecordFromXML(
+    /*     const { id: journalId, delete: deleteJournal } = await createRecordFromXML(
       request,
       '../testData/journal.xml',
       'diva-journal',
@@ -282,7 +268,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       {
         '{{RANDOM_ISSN}}': `1234-${faker.number.int({ min: 1000, max: 9999 })}`,
       },
-    );
+    ); */
 
     const { id: seriesId, delete: deleteSeries } = await createRecordFromXML(
       request,
@@ -291,12 +277,12 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       authtoken,
     );
 
-    const { id: bookId, delete: deleteBook } = await createRecordFromXML(
+    /*     const { id: bookId, delete: deleteBook } = await createRecordFromXML(
       request,
       '../testData/book.xml',
       'diva-output',
       authtoken,
-    );
+    ); */
 
     const { id: projectId, delete: deleteProject } = await createRecordFromXML(
       request,
@@ -305,29 +291,30 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       authtoken,
     );
 
-    const { id: funderId, delete: deleteFunder } = await createRecordFromXML(
+    /*     const { id: funderId, delete: deleteFunder } = await createRecordFromXML(
       request,
       '../testData/funder.xml',
       'diva-funder',
       authtoken,
-    );
+    ); */
 
     const xml = fs.readFileSync(
-      path.join(__dirname, '../testData/ultimateDivaOutput.xml'),
+      path.join(
+        __dirname,
+        '../testData/validationTypes/publication_report-linkedData.xml',
+      ),
       'utf-8',
     );
 
     const updatedXML = xml
       .replaceAll('{{LINKED_PUBLISHER_ID}}', publisherId)
       .replaceAll('{{LINKED_SUBJECT_ID}}', subjectId)
-      .replaceAll('{{LINKED_COURSE_ID}}', courseId)
-      .replaceAll('{{LINKED_PROGRAMME_ID}}', programmeId)
       .replaceAll('{{LINKED_LOCAL_LABEL_ID}}', localLabelId)
-      .replaceAll('{{LINKED_JOURNAL_ID}}', journalId)
-      .replaceAll('{{LINKED_BOOK_ID}}', bookId)
+      // .replaceAll('{{LINKED_JOURNAL_ID}}', journalId)
+      // .replaceAll('{{LINKED_BOOK_ID}}', bookId)
       .replaceAll('{{LINKED_SERIES_ID}}', seriesId)
-      .replaceAll('{{LINKED_PROJECT_ID}}', projectId)
-      .replaceAll('{{LINKED_FUNDER_ID}}', funderId);
+      .replaceAll('{{LINKED_PROJECT_ID}}', projectId);
+    // .replaceAll('{{LINKED_FUNDER_ID}}', funderId);
 
     const response = await request.post(`${CORA_API_URL}/record/diva-output`, {
       data: updatedXML,
@@ -353,14 +340,67 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     });
     await deletePublisher();
     await deleteSubject();
-    await deleteCourse();
-    await deleteProgramme();
     await deleteLocalLabel();
-    await deleteJournal();
-    await deleteBook();
+    /*     await deleteJournal();
+      await deleteBook(); */
     await deleteSeries();
     await deleteProject();
-    await deleteFunder();
+    /*     await deleteFunder(); */
+  },
+
+  divaOutputDegreeProjectLinkedData: async ({ request, authtoken }, use) => {
+    // Set up
+    const { id: courseId, delete: deleteCourse } = await createRecordFromXML(
+      request,
+      '../testData/course.xml',
+      'diva-course',
+      authtoken,
+    );
+
+    const { id: programmeId, delete: deleteProgramme } =
+      await createRecordFromXML(
+        request,
+        '../testData/programme.xml',
+        'diva-programme',
+        authtoken,
+      );
+
+    const xml = fs.readFileSync(
+      path.join(
+        __dirname,
+        '../testData/validationTypes/diva_degree-project-linkedData.xml',
+      ),
+      'utf-8',
+    );
+
+    const updatedXML = xml
+      .replaceAll('{{LINKED_COURSE_ID}}', courseId)
+      .replaceAll('{{LINKED_PROGRAMME_ID}}', programmeId);
+
+    const response = await request.post(`${CORA_API_URL}/record/diva-output`, {
+      data: updatedXML,
+      headers: {
+        Accept: 'application/vnd.cora.record+json',
+        'Content-Type': 'application/vnd.cora.recordgroup+xml',
+        Authtoken: authtoken,
+      },
+    });
+
+    if (!response.ok()) {
+      throw new Error(`Failed to create diva output: ${await response.text()}`);
+    }
+
+    const responseBody = await response.json();
+
+    // Run test
+    await use(responseBody.record.data);
+
+    // Clean up
+    await request.delete(responseBody.record.actionLinks.delete.url, {
+      headers: { Authtoken: authtoken },
+    });
+    await deleteCourse();
+    await deleteProgramme();
   },
 });
 
@@ -409,13 +449,19 @@ const base64Encode = (str: string) => {
 };
 
 // 'diva-course'
-// 'diva-project'
-// 'diva-journal'
-// 'diva-series'
-// 'diva-funder'
-// 'diva-publisher'
-// 'diva-organisation'
-// 'diva-subject'
 // 'diva-programme'
+
+// 'diva-publisher'
+// 'diva-subject'
 // 'diva-localLabel'
+// 'diva-series'
+// 'diva-project'
+
+// 'diva-journal' <- publication_journal-article
+// 'diva-funder' <- publication_report
+
+// 'diva-organisation'
 // 'diva-person'
+
+// 'diva-output' <- constituent {publication_doctoral-thesis-compilation}
+// 'diva-output' <- related {publication_report}

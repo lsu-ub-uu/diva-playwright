@@ -2,22 +2,22 @@
 <course>
     <recordInfo>
         <validationType>
-        <linkedRecordType>validationType</linkedRecordType>
-        <linkedRecordId>diva-course</linkedRecordId>
+            <linkedRecordType>validationType</linkedRecordType>
+            <linkedRecordId>diva-course</linkedRecordId>
         </validationType>
         <dataDivider>
-        <linkedRecordType>system</linkedRecordType>
-        <linkedRecordId>divaData</linkedRecordId>
+            <linkedRecordType>system</linkedRecordType>
+            <linkedRecordId>divaData</linkedRecordId>
         </dataDivider>
         <permissionUnit>
-        <linkedRecordType>permissionUnit</linkedRecordType>
-        <linkedRecordId>diva</linkedRecordId>
+            <linkedRecordType>permissionUnit</linkedRecordType>
+            <linkedRecordId>diva</linkedRecordId>
         </permissionUnit>
     </recordInfo>
-    <authority lang="swe">
+    <authority lang="swe" repeatId="0">
         <topic>Egyptologi</topic>
     </authority>
-    <variant lang="eng">
+    <authority lang="eng" repeatId="1">
         <topic>Egyptology</topic>
-    </variant>
+    </authority>
 </course>

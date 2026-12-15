@@ -14,10 +14,10 @@
             <linkedRecordId>diva</linkedRecordId>
         </permissionUnit>
     </recordInfo>
-    <authority lang="swe">
+    <authority lang="swe" repeatId="0">
         <topic>Arkeologlinjen</topic>
     </authority>
-    <variant lang="eng">
+    <authority lang="eng" repeatId="1">
         <topic>Archaeology programme</topic>
-    </variant>
+    </authority>
 </programme>

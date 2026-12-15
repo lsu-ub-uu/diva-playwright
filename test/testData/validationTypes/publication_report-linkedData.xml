@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<output>
+	<recordInfo>
+		<validationType>
+			<linkedRecordType>validationType</linkedRecordType>
+			<linkedRecordId>publication_report</linkedRecordId>
+		</validationType>
+		<dataDivider>
+			<linkedRecordType>system</linkedRecordType>
+			<linkedRecordId>divaData</linkedRecordId>
+		</dataDivider>
+		<permissionUnit>
+			<linkedRecordType>permissionUnit</linkedRecordType>
+			<linkedRecordId>diva</linkedRecordId>
+		</permissionUnit>
+		<visibility>published</visibility>
+	</recordInfo>
+	<dataQuality>2026</dataQuality>
+	<genre type="outputType">publication_report</genre>
+	<language repeatId="0">
+		<languageTerm authority="iso639-2b" type="code">ger</languageTerm>
+	</language>
+	<genre type="contentType">ref</genre>
+    <titleInfo lang="ger">
+        <title>TestTitle</title>
+        <subtitle>TestSubtitle</subtitle>
+    </titleInfo>
+	<name type="personal" repeatId="0">
+        <namePart type="family">Doe</namePart>
+        <namePart type="given">Jane</namePart>
+		<namePart type="date">1980</namePart>
+		<nameIdentifier type="orcid">0000-0001-2345-6789</nameIdentifier>
+		<nameIdentifier type="localId">id123</nameIdentifier>
+        <role repeatId="0">
+            <roleTerm>aut</roleTerm>
+        </role>
+    </name>
+	<originInfo>
+		<dateIssued>
+			<year>2025</year>
+			<month>06</month>
+			<day>15</day>
+		</dateIssued>
+		<name type="corporate" otherType="publisher" repeatId="0">
+			<publisher>
+				<linkedRecordType>diva-publisher</linkedRecordType>
+				<linkedRecordId>{{LINKED_PUBLISHER_ID}}</linkedRecordId>
+			</publisher>
+			<role>
+				<roleTerm>pbl</roleTerm>
+			</role>
+		</name>
+	</originInfo>
+	<classification authority="ssif" repeatId="0">1</classification>
+	<subject authority="diva" repeatId="0">
+		<topic>
+			<linkedRecordType>diva-subject</linkedRecordType>
+			<linkedRecordId>{{LINKED_SUBJECT_ID}}</linkedRecordId>
+		</topic>
+	</subject>
+	<relatedItem repeatId="0" otherType="link" type="series">
+		<series>
+			<linkedRecordType>diva-series</linkedRecordType>
+			<linkedRecordId>{{LINKED_SERIES_ID}}</linkedRecordId>
+		</series>
+		<partNumber>1</partNumber>
+	</relatedItem>
+	<relatedItem repeatId="2" otherType="link" type="project">
+		<project>
+			<linkedRecordType>diva-project</linkedRecordType>
+			<linkedRecordId>{{LINKED_PROJECT_ID}}</linkedRecordId>
+		</project>
+	</relatedItem>
+	<name type="corporate" otherType="funder" repeatId="0">
+		<namePart type="funder">Example Funder</namePart>
+		<role>
+			<roleTerm>fnd</roleTerm>
+		</role>
+	</name>
+	<localLabel repeatId="0">
+		<linkedRecordType>diva-localLabel</linkedRecordType>
+		<linkedRecordId>{{LINKED_LOCAL_LABEL_ID}}</linkedRecordId>
+	</localLabel>
+	<adminInfo>
+		<reviewed>true</reviewed>
+	</adminInfo>
+</output>
