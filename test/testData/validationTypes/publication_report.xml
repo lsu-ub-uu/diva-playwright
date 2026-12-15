@@ -118,10 +118,15 @@
 			<month>06</month>
 			<day>15</day>
 		</dateIssued>
+		<copyrightDate>
+			<year>2022</year>
+			<month>05</month>
+			<day>16</day>
+		</copyrightDate>
 		<dateOther type="online" repeatId="0">
 			<year>2025</year>
-			<month>06</month>
-			<day>15</day>
+			<month>02</month>
+			<day>14</day>
 		</dateOther>
 		<name type="corporate" otherType="publisher" repeatId="0">
 			<namePart type="publisher">Example Corp</namePart>
@@ -152,7 +157,7 @@
 	</location>
 	<location displayLabel="orderLink" repeatId="0">
 		<url>www.test.se</url>
-		<displayLabel>Test url</displayLabel>
+		<displayLabel>Test order url</displayLabel>
 	</location>
 	<note type="external">test note</note>
 	<relatedItem repeatId="0" otherType="text" type="series">
@@ -191,6 +196,7 @@
 	<relatedItem repeatId="0" type="initiative">
 		<sfo>diabetes</sfo>
 	</relatedItem>
+	<accessCondition authority="kb.se">gratis</accessCondition>
 	<adminInfo>
 		<note type="internal">internal note</note>
 		<reviewed>true</reviewed>

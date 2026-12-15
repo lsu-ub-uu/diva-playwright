@@ -32,9 +32,17 @@ test.describe('View output', () => {
         message: 'Shows date of issue',
       }).toHaveText('2025-06-15');
 
+      await expect(page.getByDefinitionTerm('Copyright date'), {
+        message: 'Shows copyright date',
+      }).toHaveText('2022-05-16');
+
       await expect(page.getByDefinitionTerm('Other date  (online)'), {
         message: 'Shows other date (online)',
-      }).toHaveText('2025-06-15');
+      }).toHaveText('2025-02-14');
+
+      await expect(page.getByDefinitionTerm('Publication'), {
+        message: 'Shows publisher',
+      }).toHaveText('Example Corp (Other Corp), Example City');
 
       await expect(page.getByDefinitionTerm('Content type'), {
         message: 'Shows content type',
@@ -47,13 +55,69 @@ test.describe('View output', () => {
       await expect(page.getByDefinitionTerm('Number of pages'), {
         message: 'Shows number of pages',
       }).toHaveText('1 page');
+
+      await expect(page.getByDefinitionTerm('Note'), {
+        message: 'Shows external note',
+      }).toHaveText('test note');
+    });
+
+    test('shows grouped data', async ({ page }) => {
+      const projects = page.getByRole('region', {
+        name: 'Projects',
+        exact: true,
+      });
+      await expect(getByDefinitionTerm(projects, 'Title'), {
+        message: 'Shows project title',
+      }).toHaveText('Example Project Title: Example Project Subtitle');
+
+      await expect(getByDefinitionTerm(projects, 'Project ID'), {
+        message: 'Shows project ID',
+      }).toHaveText('example-project');
+
+      await expect(page.getByDefinitionTerm('Funder (free text)'), {
+        message: 'Shows funder (free text)',
+      }).toHaveText('Example Funder');
+      const researchData = page.getByRole('region', {
+        name: 'Research data',
+        exact: true,
+      });
+
+      await expect(researchData.getByRole('heading', { level: 2 })).toHaveText(
+        'Research data',
+      );
+      await expect(getByDefinitionTerm(researchData, 'Title')).toHaveText(
+        'Example Research Data Title: Example Research Data Subtitle',
+      );
+      await expect(getByDefinitionTerm(researchData, 'DOI')).toHaveText(
+        '10.1234/example-research-data',
+      );
+      await expect(
+        getByDefinitionTerm(researchData, 'URL').getByRole('link', {
+          name: 'Test url',
+          exact: true,
+        }),
+      ).toHaveAttribute('href', 'https://www.test.se');
+
+      const series = page.getByRole('region', { name: 'Series', exact: true });
+      await expect(series.getByRole('heading', { level: 2 })).toHaveText(
+        'Series',
+      );
+      await expect(getByDefinitionTerm(series, 'Title')).toHaveText(
+        'Example Series Title: Example Series Subtitle',
+      );
+      await expect(getByDefinitionTerm(series, 'EISSN')).toHaveText(
+        '1234-5678',
+      );
+      await expect(getByDefinitionTerm(series, 'PISSN')).toHaveText(
+        '1234-5678',
+      );
+      await expect(getByDefinitionTerm(series, 'Part number')).toHaveText('1');
     });
 
     test('shows persons', async ({ page }) => {
       const personTerms = page.getByDefinitionTerm(
         'Author, editor or other role',
       );
-
       await expect(personTerms.nth(0), {
         message: 'Shows first person term',
       }).toHaveText('Jane Doe');
@@ -90,6 +154,16 @@ test.describe('View output', () => {
       await expect(personTerms.nth(3), {
         message: 'Shows fourth person term after expanding',
       }).toContainText('Jaxon Doe');
+      await expect(getByDefinitionTerm(page, 'Number of creators')).toHaveText(
+        '2',
+      );
+      /* TODO:
+       *   name type:{personal}
+       *       person
+       *       namePart type:{date}
+       *       nameIdentifier type:{orcid}
+       *       nameIdentifier type:{localId}
+       */
     });
 
     test('shows organisations', async ({ page }) => {
@@ -122,6 +196,17 @@ test.describe('View output', () => {
 
     test('shows identifiers', async ({ page, divaOutputIds }) => {
       const aside = page.getByRole('complementary');
+      await expect(getByDefinitionTerm(aside, 'Order link'), {
+        message: 'Shows order link',
+      }).toHaveText('Test order url');
+      await expect(getByDefinitionTerm(aside, 'URL'), {
+        message: 'Shows link',
+      }).toHaveText('Test url');
+
+      await expect(getByDefinitionTerm(aside, 'Access condition'), {
+        message: 'Shows access condition',
+      }).toHaveText('Open access');
+
       await expect(getByDefinitionTerm(aside, 'DiVA ID'), {
         message: 'Shows DiVA ID',
       }).toHaveText(divaOutputIds.report);
@@ -161,6 +246,63 @@ test.describe('View output', () => {
       await expect(getByDefinitionTerm(aside, 'Invalid identifier (doi)'), {
         message: 'Shows invalid identifier',
       }).toHaveText('AAAAAAAAA');
+    });
+
+    test('shows linkes to searches', async ({ page }) => {
+      const aside = page.getByRole('complementary');
+      await expect(
+        page.getByRole('heading', { name: 'National subject category (SSIF)' }),
+        { message: 'Shows SSIF heading' },
+      ).toBeVisible();
+      const ssifLink = page
+        .getByRole('list', { name: 'National subject category (SSIF)' })
+        .getByRole('link', { name: 'Natural sciences' });
+      await expect(ssifLink, { message: 'Shows SSIF link' }).toBeVisible();
+      await expect(ssifLink).toHaveAttribute(
+        'href',
+        createUrl('/diva-output?ssifSearchTerm=1'),
+      );
+
+      await expect(aside.getByRole('heading', { name: 'Keywords', level: 2 }), {
+        message: 'Shows keywords',
+      }).toBeVisible();
+      const keywordsList = aside.getByRole('list', { name: 'Keywords' });
+      const exampleTopicLink = keywordsList.getByRole('link', {
+        name: 'Example topic',
+      });
+      await expect(exampleTopicLink, {
+        message: 'Shows Example topic keyword link',
+      }).toBeVisible();
+      await expect(exampleTopicLink).toHaveAttribute(
+        'href',
+        createUrl('/diva-output?keywordsSearchTerm=Example topic'),
+      );
+      const otherTopicLink = keywordsList.getByRole('link', {
+        name: 'Other topic',
+      });
+      await expect(otherTopicLink, {
+        message: 'Shows Other topic keyword link',
+      }).toBeVisible();
+      await expect(otherTopicLink).toHaveAttribute(
+        'href',
+        createUrl('/diva-output?keywordsSearchTerm=Other topic'),
+      );
+      await expect(
+        aside.getByRole('heading', {
+          name: 'National subject category (SSIF)',
+        }),
+        { message: 'Shows Sustainable Development heading' },
+      ).toBeVisible();
+      const sustainableDevelopmentLink = aside
+        .getByRole('list', { name: 'Sustainable Development' })
+        .getByRole('link', { name: '1. No poverty' });
+      await expect(sustainableDevelopmentLink, {
+        message: 'Shows Sustainable Development goal link',
+      }).toBeVisible();
+      await expect(sustainableDevelopmentLink).toHaveAttribute(
+        'href',
+        createUrl('/diva-output?sdgSearchTerm=sdg1'),
+      );
     });
   });
 
