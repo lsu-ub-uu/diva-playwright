@@ -1,16 +1,14 @@
 import { expect } from '@playwright/test';
 import { createUrl } from '../util/createUrl';
+import { getRecordId } from '../util/coraUtils';
 import { test } from '../guest/divaOutput.fixtures';
 
 test.describe('View output', () => {
   test.describe.configure({ mode: 'default' });
 
   test.describe('Report', () => {
-    test.beforeEach(async ({ page, divaOutputIds }) => {
+    test('shows authenticated viewOutput', async ({ page, divaOutputIds }) => {
       await page.goto(createUrl(`/diva-output/${divaOutputIds.report}`));
-    });
-
-    test('shows authenticated viewOutput', async ({ page }) => {
       const recordInformation = page.locator('details.record-details');
       await recordInformation.locator('summary').click();
       await expect(recordInformation).toHaveJSProperty('open', true);
@@ -35,6 +33,20 @@ test.describe('View output', () => {
       await expect(page.getByDefinitionTerm('Bibliographically reviewed'), {
         message: 'Shows bibliographically reviewed',
       }).toHaveText('Yes');
+    });
+
+    test('shows authenticated viewOutput for report in trash', async ({
+      page,
+      divaOutputFactory,
+    }) => {
+      const trashReport = await divaOutputFactory(
+        'publication_report-trash.xml',
+      );
+      await page.goto(createUrl(`/diva-output/${getRecordId(trashReport)}`));
+
+      await expect(page.getByText('This record is in the trash bin'), {
+        message: 'Shows trashed alert',
+      }).toBeVisible();
     });
   });
 });
