@@ -396,6 +396,14 @@ test.describe('View output', () => {
       /localLabelLinkedRecordIdSearchTerm=diva-localLabel_\d+$/,
     );
 
+    const funderTerms = page.getByDefinitionTerm('Funder');
+    await expect(
+      funderTerms.first().getByRole('link', { name: 'Vetenskapsrådet' }),
+      {
+        message: 'Shows linked funder',
+      },
+    ).toBeVisible();
+
     const outputTerms = page.getByDefinitionTerm('Related record in DiVA');
     await expect(
       outputTerms

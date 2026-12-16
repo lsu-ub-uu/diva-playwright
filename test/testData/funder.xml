@@ -10,7 +10,7 @@
             <linkedRecordId>divaData</linkedRecordId>
         </dataDivider>
     </recordInfo>
-    <authority lang="swe">
+    <authority lang="swe" repeatId="0">
         <name type="corporate">
             <namePart>Vetenskapsrådet</namePart>
         </name>

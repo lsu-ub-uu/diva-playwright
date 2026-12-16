@@ -61,6 +61,17 @@ interface Fixtures {
   divaOutputJournalArticleLinkedData: DataGroup;
   divaOutputDegreeProjectLinkedData: DataGroup;
   divaOutputDoctoralThesisCompilationLinkedData: DataGroup;
+  divaPublisher: DataGroup;
+  divaProject: DataGroup;
+  divaJournal: DataGroup;
+  divaSeries: DataGroup;
+  divaPerson: DataGroup;
+  divaCourse: DataGroup;
+  divaLocalLabel: DataGroup;
+  divaProgramme: DataGroup;
+  divaOrganisation: DataGroup;
+  divaFunder: DataGroup;
+  divaSubject: DataGroup;
 }
 
 export const getByDefinitionTerm = (parent: Page | Locator, dtText: string) => {
@@ -288,6 +299,13 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       authtoken,
     );
 
+    const { id: funderId, delete: deleteFunder } = await createRecordFromXML(
+      request,
+      '../testData/funder.xml',
+      'diva-funder',
+      authtoken,
+    );
+
     const { id: outputId, delete: deleteOutput } = await createRecordFromXML(
       request,
       '../testData/validationTypes/publication_report-related.xml',
@@ -311,9 +329,8 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       .replaceAll('{{LINKED_PROJECT_ID}}', projectId)
       .replaceAll('{{LINKED_ORGANISATION_ID}}', organisationId)
       .replaceAll('{{LINKED_PERSON_ID}}', personId)
-      .replaceAll('{{LINKED_OUTPUT_ID}}', outputId);
-
-    // .replaceAll('{{LINKED_FUNDER_ID}}', funderId);
+      .replaceAll('{{LINKED_OUTPUT_ID}}', outputId)
+      .replaceAll('{{LINKED_FUNDER_ID}}', funderId);
 
     const response = await request.post(`${CORA_API_URL}/record/diva-output`, {
       data: updatedXML,
@@ -344,6 +361,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     await deleteProject();
     await deleteOrganisation();
     await deletePerson();
+    await deleteFunder();
     await deleteOutput();
   },
 
@@ -496,6 +514,147 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     });
     await deleteOutput();
   },
+
+  divaPublisher: async ({ request, authtoken }, use) => {
+    const { responseBody, delete: deletePublisher } = await createRecordFromXML(
+      request,
+      '../testData/publisher.xml',
+      'diva-publisher',
+      authtoken,
+    );
+
+    await use(responseBody.record.data);
+    await deletePublisher();
+  },
+
+  divaProject: async ({ request, authtoken }, use) => {
+    const { responseBody, delete: deleteProject } = await createRecordFromXML(
+      request,
+      '../testData/project.xml',
+      'diva-project',
+      authtoken,
+    );
+
+    await use(responseBody.record.data);
+    await deleteProject();
+  },
+
+  divaJournal: async ({ request, authtoken }, use) => {
+    const suffix = `${Date.now()}`.slice(-4);
+    const { responseBody, delete: deleteJournal } = await createRecordFromXML(
+      request,
+      '../testData/journal.xml',
+      'diva-journal',
+      authtoken,
+      {
+        '{{RANDOM_PISSN}}': `1234-${suffix}`,
+        '{{RANDOM_EISSN}}': `1235-${suffix}`,
+      },
+    );
+
+    await use(responseBody.record.data);
+    await deleteJournal();
+  },
+
+  divaSeries: async ({ request, authtoken }, use) => {
+    const { responseBody, delete: deleteSeries } = await createRecordFromXML(
+      request,
+      '../testData/series.xml',
+      'diva-series',
+      authtoken,
+    );
+
+    await use(responseBody.record.data);
+    await deleteSeries();
+  },
+
+  divaPerson: async ({ request, authtoken }, use) => {
+    const { responseBody, delete: deletePerson } = await createRecordFromXML(
+      request,
+      '../testData/person.xml',
+      'diva-person',
+      authtoken,
+    );
+
+    await use(responseBody.record.data);
+    await deletePerson();
+  },
+
+  divaCourse: async ({ request, authtoken }, use) => {
+    const { responseBody, delete: deleteCourse } = await createRecordFromXML(
+      request,
+      '../testData/course.xml',
+      'diva-course',
+      authtoken,
+    );
+
+    await use(responseBody.record.data);
+    await deleteCourse();
+  },
+
+  divaLocalLabel: async ({ request, authtoken }, use) => {
+    const { responseBody, delete: deleteLocalLabel } =
+      await createRecordFromXML(
+        request,
+        '../testData/localLabel.xml',
+        'diva-localLabel',
+        authtoken,
+      );
+
+    await use(responseBody.record.data);
+    await deleteLocalLabel();
+  },
+
+  divaProgramme: async ({ request, authtoken }, use) => {
+    const { responseBody, delete: deleteProgramme } = await createRecordFromXML(
+      request,
+      '../testData/programme.xml',
+      'diva-programme',
+      authtoken,
+    );
+
+    await use(responseBody.record.data);
+    await deleteProgramme();
+  },
+
+  divaOrganisation: async ({ request, authtoken }, use) => {
+    const { responseBody, delete: deleteOrganisation } =
+      await createRecordFromXML(
+        request,
+        '../testData/organisation.xml',
+        'diva-organisation',
+        authtoken,
+      );
+
+    await use(responseBody.record.data);
+    await deleteOrganisation();
+  },
+
+  divaFunder: async ({ request, authtoken }, use) => {
+    const { responseBody, delete: deleteFunder } = await createRecordFromXML(
+      request,
+      '../testData/funder.xml',
+      'diva-funder',
+      authtoken,
+    );
+
+    await use(responseBody.record.data);
+    await deleteFunder();
+  },
+
+  divaSubject: async ({ request, authtoken }, use) => {
+    const { responseBody, delete: deleteSubject } = await createRecordFromXML(
+      request,
+      '../testData/subject.xml',
+      'diva-subject',
+      authtoken,
+    );
+
+    await use(responseBody.record.data);
+    await deleteSubject();
+  },
+
+  // divaOldRecord
 });
 
 async function createRecordFromXML(

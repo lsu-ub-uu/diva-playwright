@@ -82,7 +82,10 @@
 		</project>
 	</relatedItem>
 	<name type="corporate" otherType="funder" repeatId="0">
-		<namePart type="funder">Example Funder</namePart>
+		<funder>
+			<linkedRecordType>diva-funder</linkedRecordType>
+			<linkedRecordId>{{LINKED_FUNDER_ID}}</linkedRecordId>
+		</funder>
 		<role>
 			<roleTerm>fnd</roleTerm>
 		</role>
