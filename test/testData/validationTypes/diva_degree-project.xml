@@ -20,26 +20,87 @@
 	<language repeatId="0">
 		<languageTerm authority="iso639-2b" type="code">ger</languageTerm>
 	</language>
+	<titleInfo lang="ger">
+		<title>TestTitle</title>
+		<subtitle>TestSubtitle</subtitle>
+	</titleInfo>
+	<titleInfo type="alternative" lang="swe" repeatId="0">
+		<title>Svensk titel</title>
+		<subtitle>Svensk undertitel</subtitle>
+	</titleInfo>
+	<name type="personal" repeatId="0">
+		<namePart type="family">Doe</namePart>
+		<namePart type="given">John</namePart>
+		<role><roleTerm>aut</roleTerm></role>
+	</name>
+	<academicSemester>
+		<year>2025</year>
+		<academicSemester>ht</academicSemester>
+	</academicSemester>
 	<studentDegree repeatId="0">
 		<degreeLevel>H2</degreeLevel>
 		<credits>15</credits>
 	</studentDegree>
+	<name type="corporate" otherType="externalCollaboration" repeatId="0">
+		<namePart>External Collaboration Name</namePart>
+		<role><roleTerm>ctb</roleTerm></role>
+		<identifier type="ror">024mw5h28</identifier>
+	</name>
+	<name type="personal" otherType="thesisAdvisor" repeatId="1">
+		<namePart type="family">Smith</namePart>
+		<namePart type="given">Jane</namePart>
+		<namePart type="termsOfAddress">Dr.</namePart>
+		<nameIdentifier type="orcid">0000-0001-2345-6789</nameIdentifier>
+		<nameIdentifier type="localId">Id345</nameIdentifier>
+		<role><roleTerm>ths</roleTerm></role>
+		<affiliation repeatId="0">
+			<namePart>University of Example</namePart>
+			<identifier type="ror">024mw5h28</identifier>
+			<country>aa</country>
+		</affiliation>
+	</name>
+	<name type="personal" otherType="degreeSupervisor" repeatId="2">
+		<namePart type="family">Smith</namePart>
+		<namePart type="given">Jonathan</namePart>
+		<namePart type="termsOfAddress">Phd.</namePart>
+		<nameIdentifier type="orcid">0000-0001-2345-6790</nameIdentifier>
+		<nameIdentifier type="localId">Id456</nameIdentifier>
+		<role><roleTerm>dgs</roleTerm></role>
+		<affiliation repeatId="0">
+			<namePart>University of Example</namePart>
+			<identifier type="ror">024mw5h28</identifier>
+			<country>aa</country>
+		</affiliation>
+	</name>
+	<presentation>
+		<language>
+			<languageTerm authority="iso639-2b" type="code">ada</languageTerm>
+		</language>
+		<dateOther type="presentation">
+			<year>2025</year>
+			<month>10</month>
+			<day>15</day>
+			<hh>14</hh>
+			<mm>30</mm>
+		</dateOther>
+		<location>
+			<url>www.example.com</url>
+			<displayLabel>Example Location</displayLabel>
+		</location>
+		<address>
+			<location>Rum 101</location>
+			<street>Example Street 1</street>
+			<city>Example City</city>
+		</address>
+	</presentation>
 	<originInfo>
 		<dateIssued>
 			<year>2025</year>
 		</dateIssued>
 	</originInfo>
 	<classification authority="ssif" repeatId="0">1</classification>
-    <titleInfo lang="ger">
-        <title>TestTitle</title>
-        <subtitle>TestSubtitle</subtitle>
-    </titleInfo>
-    <titleInfo type="alternative" lang="swe" repeatId="0">
-		<title>Svensk titel</title>
-        <subtitle>Svensk undertitel</subtitle>
-    </titleInfo>
-	<name type="personal" repeatId="0">
-		<namePart type="family">Doe</namePart>
-		<role><roleTerm>aut</roleTerm></role>
-	</name>
+	<adminInfo>
+		<failed>false</failed>
+		<reviewed>true</reviewed>
+	</adminInfo>
 </output>

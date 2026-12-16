@@ -7,7 +7,7 @@ test.describe('View output', () => {
   test.describe.configure({ mode: 'default' });
 
   test.describe('Report', () => {
-    test('shows authenticated viewOutput', async ({ page, divaOutputIds }) => {
+    test('shows viewOutput', async ({ page, divaOutputIds }) => {
       await page.goto(createUrl(`/diva-output/${divaOutputIds.report}`));
       const recordInformation = page.locator('details.record-details');
       await recordInformation.locator('summary').click();
@@ -35,7 +35,7 @@ test.describe('View output', () => {
       }).toHaveText('Yes');
     });
 
-    test('shows authenticated viewOutput for report in trash', async ({
+    test('shows viewOutput for report in trash', async ({
       page,
       divaOutputFactory,
     }) => {
@@ -47,6 +47,22 @@ test.describe('View output', () => {
       await expect(page.getByText('This record is in the trash bin'), {
         message: 'Shows trashed alert',
       }).toBeVisible();
+    });
+  });
+
+  test.describe('Degree project', () => {
+    test.beforeEach(async ({ page, divaOutputIds }) => {
+      await page.goto(createUrl(`/diva-output/${divaOutputIds.degreeProject}`));
+    });
+
+    test('shows a degree project', async ({ page }) => {
+      const recordInformation = page.locator('details.record-details');
+      await recordInformation.locator('summary').click();
+      await expect(recordInformation).toHaveJSProperty('open', true);
+
+      await expect(page.getByDefinitionTerm('Failed'), {
+        message: 'Shows Failed',
+      }).toHaveText('No');
     });
   });
 });

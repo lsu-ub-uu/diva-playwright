@@ -313,7 +313,68 @@ test.describe('View output', () => {
     });
 
     test('shows a degree project', async ({ page }) => {
-      await expect(page.getByText('Doe', { exact: true })).toBeVisible();
+      await expect(page.getByDefinitionTerm('Academic semester'), {
+        message: 'Shows academic semester',
+      }).toHaveText('HT 2025');
+      await expect(page.getByDefinitionTerm('Degree level'), {
+        message: 'Shows degree level',
+      }).toHaveText('Degree of Master (Two Years)');
+      await expect(page.getByDefinitionTerm('Credits'), {
+        message: 'Shows credits',
+      }).toHaveText('15 hp');
+      await expect(page.getByDefinitionTerm('Credits'), {
+        message: 'Shows credits',
+      }).toHaveText('15 hp');
+      await expect(page.getByDefinitionTerm('External collaboration').first(), {
+        message: 'Shows external collaboration',
+      }).toHaveText('External Collaboration Name');
+      /* 		<identifier type="ror">024mw5h28</identifier> */
+
+      await expect(page.getByDefinitionTerm('Presentation'), {
+        message: 'Shows presentation',
+      }).toHaveText(
+        '2025-10-15 14:30, Rum 101, Example Street 1, Example City, (Adangme),',
+      );
+      /* , på slutet? */
+      /* location tas inte hand om */
+    });
+
+    test('shows supervisor and examiner', async ({ page }) => {
+      const supervisorTerms = page.getByDefinitionTerm('Supervisor');
+      const supervisorViewMoreButton = supervisorTerms.last();
+      await supervisorViewMoreButton.click();
+
+      const supervisor = supervisorTerms.first();
+      await expect(supervisor, {
+        message: 'Shows supervisor',
+      }).toContainText('Jane Smith');
+      await expect(supervisor, {
+        message: 'Shows supervisor location',
+      }).toContainText('University of Example');
+      await expect(getByDefinitionTerm(supervisor, 'ROR'), {
+        message: 'Shows supervisor ROR',
+      }).toHaveText('024mw5h28');
+      /* TODO:
+       *   termsOfAddress
+       */
+
+      const examinerTerms = page.getByDefinitionTerm('Examiner');
+      const examinerViewMoreButton = examinerTerms.last();
+      await examinerViewMoreButton.click();
+
+      const examiner = examinerTerms.first();
+      await expect(examiner, {
+        message: 'Shows examiner',
+      }).toContainText('Jonathan Smith');
+      await expect(examiner, {
+        message: 'Shows examiner location',
+      }).toContainText('University of Example');
+      await expect(getByDefinitionTerm(examiner, 'ROR'), {
+        message: 'Shows examiner ROR',
+      }).toHaveText('024mw5h28');
+      /* TODO:
+       *   termsOfAddress
+       */
     });
   });
   test.describe('Linked data', () => {
