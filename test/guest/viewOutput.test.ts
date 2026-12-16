@@ -316,145 +316,155 @@ test.describe('View output', () => {
       await expect(page.getByText('Doe', { exact: true })).toBeVisible();
     });
   });
+  test.describe('Linked data', () => {
+    test('shows linked data possible for Degree project', async ({
+      page,
+      divaOutputDegreeProjectLinkedData,
+    }) => {
+      await page.goto(
+        createUrl(
+          `/diva-output/${getRecordId(divaOutputDegreeProjectLinkedData)}`,
+        ),
+      );
 
-  test('shows linked data for Degree project', async ({
-    page,
-    divaOutputDegreeProjectLinkedData,
-  }) => {
-    await page.goto(
-      createUrl(
-        `/diva-output/${getRecordId(divaOutputDegreeProjectLinkedData)}`,
-      ),
-    );
+      await expect(page.getByDefinitionTerm('Course/subject'), {
+        message: 'Shows linked course',
+      }).toHaveText('Egyptology');
+      await expect(page.getByDefinitionTerm('Degree programme'), {
+        message: 'Shows linked programme',
+      }).toHaveText('Archaeology programme');
+    });
 
-    await expect(page.getByDefinitionTerm('Course/subject'), {
-      message: 'Shows linked course',
-    }).toHaveText('Egyptology');
-    await expect(page.getByDefinitionTerm('Degree programme'), {
-      message: 'Shows linked programme',
-    }).toHaveText('Archaeology programme');
-  });
+    test('Shows linked data possible for Report', async ({
+      page,
+      divaOutputReportLinkedData,
+    }) => {
+      await page.goto(
+        createUrl(`/diva-output/${getRecordId(divaOutputReportLinkedData)}`),
+      );
+      const personTerms = page.getByDefinitionTerm(
+        'Author, editor or other role',
+      );
+      await expect(
+        personTerms.first().getByRole('link', { name: 'Jane Doe' }),
+        {
+          message: 'Shows linked person',
+        },
+      ).toBeVisible();
 
-  test('Shows linked data for Report', async ({
-    page,
-    divaOutputReportLinkedData,
-  }) => {
-    await page.goto(
-      createUrl(`/diva-output/${getRecordId(divaOutputReportLinkedData)}`),
-    );
-    const personTerms = page.getByDefinitionTerm(
-      'Author, editor or other role',
-    );
-    await expect(personTerms.first().getByRole('link', { name: 'Jane Doe' }), {
-      message: 'Shows linked person',
-    }).toBeVisible();
+      await expect(
+        page.getByDefinitionTerm('Organisation as originator').first(),
+        {
+          message: 'Shows linked organisation',
+        },
+      ).toHaveText('Svenska Inlänkade Föreningen');
 
-    await expect(
-      page.getByDefinitionTerm('Organisation as originator').first(),
-      {
-        message: 'Shows linked organisation',
-      },
-    ).toHaveText('Svenska Inlänkade Föreningen');
+      await expect(page.getByDefinitionTerm('Publication'), {
+        message: 'Shows linked publisher',
+      }).toHaveText('My Linked Publisher');
 
-    await expect(page.getByDefinitionTerm('Publication'), {
-      message: 'Shows linked publisher',
-    }).toHaveText('My Linked Publisher');
+      await expect(
+        page.getByRole('heading', { name: 'Subject', exact: true }),
+        {
+          message: 'Shows linked subject',
+        },
+      ).toBeVisible();
 
-    await expect(page.getByRole('heading', { name: 'Subject', exact: true }), {
-      message: 'Shows linked subject',
-    }).toBeVisible();
+      const ssifLink = page
+        .getByRole('list', { name: 'Subject' })
+        .getByRole('link', { name: 'Microbiology' });
+      await expect(ssifLink, { message: 'Shows linked subject' }).toBeVisible();
+      await expect(ssifLink).toHaveAttribute(
+        'href',
+        /subjectLinkedRecordIdSearchTerm=diva-subject_\d+$/,
+      );
 
-    const ssifLink = page
-      .getByRole('list', { name: 'Subject' })
-      .getByRole('link', { name: 'Microbiology' });
-    await expect(ssifLink, { message: 'Shows linked subject' }).toBeVisible();
-    await expect(ssifLink).toHaveAttribute(
-      'href',
-      /subjectLinkedRecordIdSearchTerm=diva-subject_\d+$/,
-    );
+      await expect(page.getByDefinitionTerm('Series'), {
+        message: 'Shows linked series',
+      }).toHaveText(
+        'Lecture Notes in Computer Science: Artificial Intelligence and Bioinformatics',
+      );
 
-    await expect(page.getByDefinitionTerm('Series'), {
-      message: 'Shows linked series',
-    }).toHaveText(
-      'Lecture Notes in Computer Science: Artificial Intelligence and Bioinformatics',
-    );
+      await expect(page.getByDefinitionTerm('Project'), {
+        message: 'Shows linked projects',
+      }).toHaveText(
+        'Deep Learning for Time Series Forecasting: The Electric Load Case',
+      );
 
-    await expect(page.getByDefinitionTerm('Project'), {
-      message: 'Shows linked projects',
-    }).toHaveText(
-      'Deep Learning for Time Series Forecasting: The Electric Load Case',
-    );
+      const localLabelLink = page
+        .getByRole('list', { name: 'Local lable' })
+        .getByRole('link', { name: 'Extra viktig publikation' });
+      await expect(localLabelLink, {
+        message: 'Shows linked local label',
+      }).toBeVisible();
+      await expect(localLabelLink).toHaveAttribute(
+        'href',
+        /localLabelLinkedRecordIdSearchTerm=diva-localLabel_\d+$/,
+      );
 
-    const localLabelLink = page
-      .getByRole('list', { name: 'Local lable' })
-      .getByRole('link', { name: 'Extra viktig publikation' });
-    await expect(localLabelLink, {
-      message: 'Shows linked local label',
-    }).toBeVisible();
-    await expect(localLabelLink).toHaveAttribute(
-      'href',
-      /localLabelLinkedRecordIdSearchTerm=diva-localLabel_\d+$/,
-    );
+      const funderTerms = page.getByDefinitionTerm('Funder');
+      await expect(
+        funderTerms.first().getByRole('link', { name: 'Vetenskapsrådet' }),
+        {
+          message: 'Shows linked funder',
+        },
+      ).toBeVisible();
 
-    const funderTerms = page.getByDefinitionTerm('Funder');
-    await expect(
-      funderTerms.first().getByRole('link', { name: 'Vetenskapsrådet' }),
-      {
-        message: 'Shows linked funder',
-      },
-    ).toBeVisible();
+      const outputTerms = page.getByDefinitionTerm('Related record in DiVA');
+      await expect(
+        outputTerms
+          .first()
+          .getByRole('link', { name: 'Linked title: With a linked subtitle' }),
+        {
+          message: 'Shows linked output',
+        },
+      ).toBeVisible();
+    });
 
-    const outputTerms = page.getByDefinitionTerm('Related record in DiVA');
-    await expect(
-      outputTerms
-        .first()
-        .getByRole('link', { name: 'Linked title: With a linked subtitle' }),
-      {
-        message: 'Shows linked output',
-      },
-    ).toBeVisible();
-  });
+    test('Shows linked data possible for Journal Article', async ({
+      page,
+      divaOutputJournalArticleLinkedData,
+    }) => {
+      await page.goto(
+        createUrl(
+          `/diva-output/${getRecordId(divaOutputJournalArticleLinkedData)}`,
+        ),
+      );
 
-  test('Shows linked data for Journal Article', async ({
-    page,
-    divaOutputJournalArticleLinkedData,
-  }) => {
-    await page.goto(
-      createUrl(
-        `/diva-output/${getRecordId(divaOutputJournalArticleLinkedData)}`,
-      ),
-    );
+      const journal = page.getByRole('region', {
+        name: 'Journal',
+        exact: true,
+      });
+      await expect(getByDefinitionTerm(journal, 'Title'), {
+        message: 'Shows linked journal',
+      }).toHaveText("Nature: It's about nature and stuff");
+      await expect(getByDefinitionTerm(journal, 'PISSN'), {
+        message: 'Shows PISSN',
+      }).toHaveText('1234-4790');
+      await expect(getByDefinitionTerm(journal, 'EISSN'), {
+        message: 'Shows EISSN',
+      }).toHaveText('1234-4791');
+    });
 
-    const journal = page.getByRole('region', { name: 'Journal', exact: true });
-    await expect(getByDefinitionTerm(journal, 'Title'), {
-      message: 'Shows linked journal',
-    }).toHaveText("Nature: It's about nature and stuff");
-    await expect(getByDefinitionTerm(journal, 'PISSN'), {
-      message: 'Shows PISSN',
-    }).toHaveText('1234-4790');
-    await expect(getByDefinitionTerm(journal, 'EISSN'), {
-      message: 'Shows EISSN',
-    }).toHaveText('1234-4791');
-  });
+    test('Shows linked data for Doctoral Thesis Compilation', async ({
+      page,
+      divaOutputDoctoralThesisCompilationLinkedData,
+    }) => {
+      await page.goto(
+        createUrl(
+          `/diva-output/${getRecordId(divaOutputDoctoralThesisCompilationLinkedData)}`,
+        ),
+      );
 
-  test('Shows linked data for Doctoral Thesis Compilation', async ({
-    page,
-    divaOutputDoctoralThesisCompilationLinkedData,
-  }) => {
-    await page.goto(
-      createUrl(
-        `/diva-output/${getRecordId(divaOutputDoctoralThesisCompilationLinkedData)}`,
-      ),
-    );
-
-    const outputTerms = page.getByDefinitionTerm('Constituent');
-    await expect(
-      outputTerms
-        .first()
-        .getByRole('link', { name: 'Linked title: With a linked subtitle' }),
-      {
-        message: 'Shows constituent',
-      },
-    ).toBeVisible();
+      const outputTerms = page.getByDefinitionTerm('Constituent');
+      await expect(
+        outputTerms
+          .first()
+          .getByRole('link', { name: 'Linked title: With a linked subtitle' }),
+        {
+          message: 'Shows constituent',
+        },
+      ).toBeVisible();
+    });
   });
 });
