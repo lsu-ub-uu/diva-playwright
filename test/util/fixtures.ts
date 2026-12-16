@@ -1,4 +1,3 @@
-import { faker } from '@faker-js/faker';
 import {
   APIRequestContext,
   test as base,
@@ -59,7 +58,9 @@ interface Fixtures {
   page: CustomPage;
   divaOutput: DataGroup;
   divaOutputReportLinkedData: DataGroup;
+  divaOutputJournalArticleLinkedData: DataGroup;
   divaOutputDegreeProjectLinkedData: DataGroup;
+  divaOutputDoctoralThesisCompilationLinkedData: DataGroup;
 }
 
 export const getByDefinitionTerm = (parent: Page | Locator, dtText: string) => {
@@ -259,16 +260,19 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
         'diva-localLabel',
         authtoken,
       );
-
-    /*     const { id: journalId, delete: deleteJournal } = await createRecordFromXML(
+    const { id: organisationId, delete: deleteOrganisation } =
+      await createRecordFromXML(
+        request,
+        '../testData/organisation.xml',
+        'diva-organisation',
+        authtoken,
+      );
+    const { id: personId, delete: deletePerson } = await createRecordFromXML(
       request,
-      '../testData/journal.xml',
-      'diva-journal',
+      '../testData/person.xml',
+      'diva-person',
       authtoken,
-      {
-        '{{RANDOM_ISSN}}': `1234-${faker.number.int({ min: 1000, max: 9999 })}`,
-      },
-    ); */
+    );
 
     const { id: seriesId, delete: deleteSeries } = await createRecordFromXML(
       request,
@@ -277,13 +281,6 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       authtoken,
     );
 
-    /*     const { id: bookId, delete: deleteBook } = await createRecordFromXML(
-      request,
-      '../testData/book.xml',
-      'diva-output',
-      authtoken,
-    ); */
-
     const { id: projectId, delete: deleteProject } = await createRecordFromXML(
       request,
       '../testData/project.xml',
@@ -291,12 +288,12 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       authtoken,
     );
 
-    /*     const { id: funderId, delete: deleteFunder } = await createRecordFromXML(
+    const { id: outputId, delete: deleteOutput } = await createRecordFromXML(
       request,
-      '../testData/funder.xml',
-      'diva-funder',
+      '../testData/validationTypes/publication_report-related.xml',
+      'diva-output',
       authtoken,
-    ); */
+    );
 
     const xml = fs.readFileSync(
       path.join(
@@ -310,10 +307,12 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       .replaceAll('{{LINKED_PUBLISHER_ID}}', publisherId)
       .replaceAll('{{LINKED_SUBJECT_ID}}', subjectId)
       .replaceAll('{{LINKED_LOCAL_LABEL_ID}}', localLabelId)
-      // .replaceAll('{{LINKED_JOURNAL_ID}}', journalId)
-      // .replaceAll('{{LINKED_BOOK_ID}}', bookId)
       .replaceAll('{{LINKED_SERIES_ID}}', seriesId)
-      .replaceAll('{{LINKED_PROJECT_ID}}', projectId);
+      .replaceAll('{{LINKED_PROJECT_ID}}', projectId)
+      .replaceAll('{{LINKED_ORGANISATION_ID}}', organisationId)
+      .replaceAll('{{LINKED_PERSON_ID}}', personId)
+      .replaceAll('{{LINKED_OUTPUT_ID}}', outputId);
+
     // .replaceAll('{{LINKED_FUNDER_ID}}', funderId);
 
     const response = await request.post(`${CORA_API_URL}/record/diva-output`, {
@@ -341,11 +340,59 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     await deletePublisher();
     await deleteSubject();
     await deleteLocalLabel();
-    /*     await deleteJournal();
-      await deleteBook(); */
     await deleteSeries();
     await deleteProject();
-    /*     await deleteFunder(); */
+    await deleteOrganisation();
+    await deletePerson();
+    await deleteOutput();
+  },
+
+  divaOutputJournalArticleLinkedData: async ({ request, authtoken }, use) => {
+    // Set up
+    const { id: journalId, delete: deleteJournal } = await createRecordFromXML(
+      request,
+      '../testData/journal.xml',
+      'diva-journal',
+      authtoken,
+      {
+        '{{RANDOM_PISSN}}': `1234-4790`,
+        '{{RANDOM_EISSN}}': `1234-4791`,
+      },
+    );
+
+    const xml = fs.readFileSync(
+      path.join(
+        __dirname,
+        '../testData/validationTypes/publication_journal-article-linkedData.xml',
+      ),
+      'utf-8',
+    );
+
+    const updatedXML = xml.replaceAll('{{LINKED_JOURNAL_ID}}', journalId);
+
+    const response = await request.post(`${CORA_API_URL}/record/diva-output`, {
+      data: updatedXML,
+      headers: {
+        Accept: 'application/vnd.cora.record+json',
+        'Content-Type': 'application/vnd.cora.recordgroup+xml',
+        Authtoken: authtoken,
+      },
+    });
+
+    if (!response.ok()) {
+      throw new Error(`Failed to create diva output: ${await response.text()}`);
+    }
+
+    const responseBody = await response.json();
+
+    // Run test
+    await use(responseBody.record.data);
+
+    // Clean up
+    await request.delete(responseBody.record.actionLinks.delete.url, {
+      headers: { Authtoken: authtoken },
+    });
+    await deleteJournal();
   },
 
   divaOutputDegreeProjectLinkedData: async ({ request, authtoken }, use) => {
@@ -402,6 +449,53 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     await deleteCourse();
     await deleteProgramme();
   },
+
+  divaOutputDoctoralThesisCompilationLinkedData: async (
+    { request, authtoken },
+    use,
+  ) => {
+    // Set up
+    const { id: OutputId, delete: deleteOutput } = await createRecordFromXML(
+      request,
+      '../testData/validationTypes/publication_report-related.xml',
+      'diva-output',
+      authtoken,
+    );
+
+    const xml = fs.readFileSync(
+      path.join(
+        __dirname,
+        '../testData/validationTypes/publication_doctoral-thesis-compilation-linkedData.xml',
+      ),
+      'utf-8',
+    );
+
+    const updatedXML = xml.replaceAll('{{LINKED_OUTPUT_ID}}', OutputId);
+
+    const response = await request.post(`${CORA_API_URL}/record/diva-output`, {
+      data: updatedXML,
+      headers: {
+        Accept: 'application/vnd.cora.record+json',
+        'Content-Type': 'application/vnd.cora.recordgroup+xml',
+        Authtoken: authtoken,
+      },
+    });
+
+    if (!response.ok()) {
+      throw new Error(`Failed to create diva output: ${await response.text()}`);
+    }
+
+    const responseBody = await response.json();
+
+    // Run test
+    await use(responseBody.record.data);
+
+    // Clean up
+    await request.delete(responseBody.record.actionLinks.delete.url, {
+      headers: { Authtoken: authtoken },
+    });
+    await deleteOutput();
+  },
 });
 
 async function createRecordFromXML(
@@ -447,21 +541,3 @@ async function createRecordFromXML(
 const base64Encode = (str: string) => {
   return Buffer.from(str).toString('base64');
 };
-
-// 'diva-course'
-// 'diva-programme'
-
-// 'diva-publisher'
-// 'diva-subject'
-// 'diva-localLabel'
-// 'diva-series'
-// 'diva-project'
-
-// 'diva-journal' <- publication_journal-article
-// 'diva-funder' <- publication_report
-
-// 'diva-organisation'
-// 'diva-person'
-
-// 'diva-output' <- constituent {publication_doctoral-thesis-compilation}
-// 'diva-output' <- related {publication_report}

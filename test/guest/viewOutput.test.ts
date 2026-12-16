@@ -342,6 +342,19 @@ test.describe('View output', () => {
     await page.goto(
       createUrl(`/diva-output/${getRecordId(divaOutputReportLinkedData)}`),
     );
+    const personTerms = page.getByDefinitionTerm(
+      'Author, editor or other role',
+    );
+    await expect(personTerms.first().getByRole('link', { name: 'Jane Doe' }), {
+      message: 'Shows linked person',
+    }).toBeVisible();
+
+    await expect(
+      page.getByDefinitionTerm('Organisation as originator').first(),
+      {
+        message: 'Shows linked organisation',
+      },
+    ).toHaveText('Svenska Inlänkade Föreningen');
 
     await expect(page.getByDefinitionTerm('Publication'), {
       message: 'Shows linked publisher',
@@ -382,5 +395,58 @@ test.describe('View output', () => {
       'href',
       /localLabelLinkedRecordIdSearchTerm=diva-localLabel_\d+$/,
     );
+
+    const outputTerms = page.getByDefinitionTerm('Related record in DiVA');
+    await expect(
+      outputTerms
+        .first()
+        .getByRole('link', { name: 'Linked title: With a linked subtitle' }),
+      {
+        message: 'Shows linked output',
+      },
+    ).toBeVisible();
+  });
+
+  test('Shows linked data for Journal Article', async ({
+    page,
+    divaOutputJournalArticleLinkedData,
+  }) => {
+    await page.goto(
+      createUrl(
+        `/diva-output/${getRecordId(divaOutputJournalArticleLinkedData)}`,
+      ),
+    );
+
+    const journal = page.getByRole('region', { name: 'Journal', exact: true });
+    await expect(getByDefinitionTerm(journal, 'Title'), {
+      message: 'Shows linked journal',
+    }).toHaveText("Nature: It's about nature and stuff");
+    await expect(getByDefinitionTerm(journal, 'PISSN'), {
+      message: 'Shows PISSN',
+    }).toHaveText('1234-4790');
+    await expect(getByDefinitionTerm(journal, 'EISSN'), {
+      message: 'Shows EISSN',
+    }).toHaveText('1234-4791');
+  });
+
+  test('Shows linked data for Doctoral Thesis Compilation', async ({
+    page,
+    divaOutputDoctoralThesisCompilationLinkedData,
+  }) => {
+    await page.goto(
+      createUrl(
+        `/diva-output/${getRecordId(divaOutputDoctoralThesisCompilationLinkedData)}`,
+      ),
+    );
+
+    const outputTerms = page.getByDefinitionTerm('Constituent');
+    await expect(
+      outputTerms
+        .first()
+        .getByRole('link', { name: 'Linked title: With a linked subtitle' }),
+      {
+        message: 'Shows constituent',
+      },
+    ).toBeVisible();
   });
 });

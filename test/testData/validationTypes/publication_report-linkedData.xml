@@ -26,15 +26,25 @@
         <subtitle>TestSubtitle</subtitle>
     </titleInfo>
 	<name type="personal" repeatId="0">
-        <namePart type="family">Doe</namePart>
+		<person>
+			<linkedRecordType>diva-person</linkedRecordType>
+			<linkedRecordId>{{LINKED_PERSON_ID}}</linkedRecordId>
+		</person>
+		<namePart type="family">Doe</namePart>
         <namePart type="given">Jane</namePart>
-		<namePart type="date">1980</namePart>
-		<nameIdentifier type="orcid">0000-0001-2345-6789</nameIdentifier>
-		<nameIdentifier type="localId">id123</nameIdentifier>
         <role repeatId="0">
-            <roleTerm>aut</roleTerm>
+			<roleTerm>aut</roleTerm>
         </role>
     </name>
+	<name type="corporate" repeatId="0">
+		<organisation>
+			<linkedRecordType>diva-organisation</linkedRecordType>
+			<linkedRecordId>{{LINKED_ORGANISATION_ID}}</linkedRecordId>
+		</organisation>
+		<role repeatId="0">
+			<roleTerm>aut</roleTerm>
+        </role>
+	</name>
 	<originInfo>
 		<dateIssued>
 			<year>2025</year>
@@ -77,6 +87,12 @@
 			<roleTerm>fnd</roleTerm>
 		</role>
 	</name>
+	<related repeatId="0">
+		<output>
+			<linkedRecordType>diva-output</linkedRecordType>
+			<linkedRecordId>{{LINKED_OUTPUT_ID}}</linkedRecordId>
+		</output>
+	</related>
 	<localLabel repeatId="0">
 		<linkedRecordType>diva-localLabel</linkedRecordType>
 		<linkedRecordId>{{LINKED_LOCAL_LABEL_ID}}</linkedRecordId>

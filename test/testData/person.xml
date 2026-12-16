@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<person>
+    <recordInfo>
+        <validationType>
+            <linkedRecordType>validationType</linkedRecordType>
+            <linkedRecordId>diva-person</linkedRecordId>
+        </validationType>
+        <dataDivider>
+            <linkedRecordType>system</linkedRecordType>
+            <linkedRecordId>divaData</linkedRecordId>
+        </dataDivider>
+    </recordInfo>
+    <authority>
+        <name type="personal">
+            <namePart type="given">Josephine</namePart>
+            <namePart type="family">Doe</namePart>
+            <namePart type="termsOfAddress">Ms.</namePart>
+        </name>
+    </authority>
+</person>
