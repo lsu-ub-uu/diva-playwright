@@ -3,7 +3,13 @@ import { test as base } from '../util/fixtures';
 
 export const test = base.extend<
   object,
-  { divaOutputIds: { report: string; degreeProject: string } }
+  {
+    divaOutputIds: {
+      report: string;
+      degreeProject: string;
+      artisticWorkArtisticThesis: string;
+    };
+  }
 >({
   page: async ({ page, context }, use) => {
     await context.addCookies([
@@ -21,9 +27,13 @@ export const test = base.extend<
     async ({ divaOutputFactory }, use) => {
       const report = await divaOutputFactory('publication_report.xml');
       const degreeProject = await divaOutputFactory('diva_degree-project.xml');
+      const artisticWorkArtisticThesis = await divaOutputFactory(
+        'artistic-work_artistic-thesis.xml',
+      );
       await use({
         report: getRecordId(report),
         degreeProject: getRecordId(degreeProject),
+        artisticWorkArtisticThesis: getRecordId(artisticWorkArtisticThesis),
       });
     },
     { scope: 'worker' },

@@ -377,6 +377,7 @@ test.describe('View output', () => {
        */
     });
   });
+
   test.describe('Linked data', () => {
     test('shows linked data possible for Degree project', async ({
       page,
@@ -526,6 +527,20 @@ test.describe('View output', () => {
           message: 'Shows constituent',
         },
       ).toBeVisible();
+    });
+  });
+
+  test.describe('Artistic work: Artistic thesis', () => {
+    test.beforeEach(async ({ page, divaOutputIds }) => {
+      await page.goto(
+        createUrl(`/diva-output/${divaOutputIds.artisticWorkArtisticThesis}`),
+      );
+    });
+
+    test('shows an artistic thesis', async ({ page }) => {
+      await expect(page.getByDefinitionTerm('Artistic work').first(), {
+        message: 'Shows an artistic work',
+      }).toHaveText('Yes');
     });
   });
 });
