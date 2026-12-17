@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<binary type="generic">
+    <recordInfo>
+        <dataDivider>
+            <linkedRecordType>system</linkedRecordType>
+            <linkedRecordId>{id}</linkedRecordId>
+        </dataDivider>
+        <validationType>
+            <linkedRecordType>validationType</linkedRecordType>
+            <linkedRecordId>{id}</linkedRecordId>
+        </validationType>
+        <visibility>published</visibility>
+        <hostRecord>
+            <linkedRecordType>{recordType}</linkedRecordType>
+            <linkedRecordId>{id}</linkedRecordId>
+        </hostRecord>
+    </recordInfo>
+    <originalFileName>somefile.png</originalFileName>
+    <expectedFileSize>{{EXPECTED_FILE_SIZE}}</expectedFileSize>
+    <expectedChecksum>{{EXPECTED_CHECKSUM}}</expectedChecksum>
+</binary>

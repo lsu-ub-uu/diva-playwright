@@ -305,6 +305,14 @@ test.describe('View output', () => {
         createUrl('/diva-output?sdgSearchTerm=sdg1'),
       );
     });
+
+    /* test('shows report with binary', async ({ page, divaOutputIds }) => {
+      await page.goto(createUrl(`/diva-output/${divaOutputIds.reportBinary}`));
+
+      await expect(page.getByRole('heading', { level: 1 }), {
+        message: 'Shows main heading for report with binary',
+      }).toHaveText('TestTitle: TestSubtitle');
+    }); */
   });
 
   test.describe('Degree project', () => {

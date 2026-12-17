@@ -1,0 +1,21 @@
+<attachments>
+    <attachment label="fullText" repeatId="0">
+        <file>
+            <linkedRecordType>binary</linkedRecordType>
+            <linkedRecordId>{id}</linkedRecordId>
+        </file>
+        <displayLabel>Fulltext displayLabel</displayLabel>
+        <digitized>true</digitized>
+        <printReadyFile>true</printReadyFile>
+    </attachment>
+    <attachment label="cover" repeatId="1">
+        <file>
+            <linkedRecordType>binary</linkedRecordType>
+            <linkedRecordId>{id}</linkedRecordId>
+        </file>
+        <displayLabel>Cover displayLabel</displayLabel>
+        <digitized>true</digitized>
+        <printReadyFile>true</printReadyFile>
+    </attachment>
+    <reviewed>true</reviewed>
+</attachments>

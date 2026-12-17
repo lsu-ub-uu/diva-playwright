@@ -61,6 +61,7 @@ interface Fixtures {
   divaOutputJournalArticleLinkedData: DataGroup;
   divaOutputDegreeProjectLinkedData: DataGroup;
   divaOutputDoctoralThesisCompilationLinkedData: DataGroup;
+  divaOutputWithBinary: DataGroup;
   divaPublisher: DataGroup;
   divaProject: DataGroup;
   divaJournal: DataGroup;
@@ -466,6 +467,62 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     });
     await deleteCourse();
     await deleteProgramme();
+  },
+
+  divaOutputWithBinary: async ({ request, authtoken }, use) => {
+    // Set up
+    const { id: binaryId, delete: deleteBinary } = await createRecordFromXML(
+      request,
+      '../testData/binary.xml',
+      'diva-binary',
+      authtoken,
+    );
+
+    /*     const { id: programmeId, delete: deleteProgramme } =
+      await createRecordFromXML(
+        request,
+        '../testData/vali.xml',
+        'diva-programme',
+        authtoken,
+      ); */
+
+    const xml = fs.readFileSync(
+      path.join(
+        __dirname,
+        '../testData/validationTypes/diva_report-with-binary.xml',
+      ),
+      'utf-8',
+    );
+
+    /*  const updatedXML = xml
+        .replaceAll('{{LINKED_COURSE_ID}}', courseId)
+        .replaceAll('{{LINKED_PROGRAMME_ID}}', programmeId); */
+
+    const response = await request.post(`${CORA_API_URL}/record/diva-output`, {
+      data: xml,
+      headers: {
+        Accept: 'application/vnd.cora.record+json',
+        'Content-Type': 'application/vnd.cora.recordgroup+xml',
+        Authtoken: authtoken,
+      },
+    });
+
+    if (!response.ok()) {
+      throw new Error(`Failed to create diva output: ${await response.text()}`);
+    }
+
+    const responseBody = await response.json();
+
+    // Run test
+    await use(responseBody.record.data);
+
+    // Clean up
+    await request.delete(responseBody.record.actionLinks.delete.url, {
+      headers: { Authtoken: authtoken },
+    });
+    await deleteBinary();
+    /* await deleteCourse();
+    await deleteProgramme(); */
   },
 
   divaOutputDoctoralThesisCompilationLinkedData: async (
