@@ -21,6 +21,15 @@
 		<languageTerm authority="iso639-2b" type="code">ger</languageTerm>
 	</language>
     <artisticWork type="outputType">true</artisticWork>
+	<typeOfResource>mixedMaterial</typeOfResource>
+	<type lang="ger" repeatId="0">Kleidung</type>
+	<material lang="ger" repeatId="0">Wolle</material>
+	<technique lang="ger" repeatId="0">Stricken</technique>
+	<duration>
+		<hh>12</hh>
+		<mm>32</mm>
+		<ss>20</ss>
+	</duration>
 	<genre type="contentType">ref</genre>
 	<originInfo>
 		<dateIssued>

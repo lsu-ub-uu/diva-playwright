@@ -7,7 +7,7 @@ export const test = base.extend<
     divaOutputIds: {
       report: string;
       degreeProject: string;
-      artisticWorkArtisticThesis: string;
+      artisticWorkOriginalCreativeWork: string;
     };
   }
 >({
@@ -20,6 +20,7 @@ export const test = base.extend<
         path: '/',
       },
     ]);
+
     await use(page);
   },
 
@@ -27,13 +28,15 @@ export const test = base.extend<
     async ({ divaOutputFactory }, use) => {
       const report = await divaOutputFactory('publication_report.xml');
       const degreeProject = await divaOutputFactory('diva_degree-project.xml');
-      const artisticWorkArtisticThesis = await divaOutputFactory(
-        'artistic-work_artistic-thesis.xml',
+      const artisticWorkOriginalCreativeWork = await divaOutputFactory(
+        'artistic-work_original-creative-work.xml',
       );
       await use({
         report: getRecordId(report),
         degreeProject: getRecordId(degreeProject),
-        artisticWorkArtisticThesis: getRecordId(artisticWorkArtisticThesis),
+        artisticWorkOriginalCreativeWork: getRecordId(
+          artisticWorkOriginalCreativeWork,
+        ),
       });
     },
     { scope: 'worker' },

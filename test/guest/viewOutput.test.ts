@@ -530,17 +530,34 @@ test.describe('View output', () => {
     });
   });
 
-  test.describe('Artistic work: Artistic thesis', () => {
+  test.describe('Artistic work: Original creative work', () => {
     test.beforeEach(async ({ page, divaOutputIds }) => {
       await page.goto(
-        createUrl(`/diva-output/${divaOutputIds.artisticWorkArtisticThesis}`),
+        createUrl(
+          `/diva-output/${divaOutputIds.artisticWorkOriginalCreativeWork}`,
+        ),
       );
     });
 
-    test('shows an artistic thesis', async ({ page }) => {
-      await expect(page.getByDefinitionTerm('Artistic work').first(), {
+    test('shows an original creative work', async ({ page }) => {
+      await expect(page.getByDefinitionTerm('Artistic work'), {
         message: 'Shows an artistic work',
       }).toHaveText('Yes');
+      await expect(page.getByDefinitionTerm('Type of resource'), {
+        message: 'Shows the type of resource',
+      }).toHaveText('Mixed material');
+      await expect(page.getByDefinitionTerm('Type'), {
+        message: 'Shows the type',
+      }).toHaveText('Kleidung');
+      await expect(page.getByDefinitionTerm('Material'), {
+        message: 'Shows the material',
+      }).toHaveText('Wolle');
+      await expect(page.getByDefinitionTerm('Technique'), {
+        message: 'Shows the technique',
+      }).toHaveText('Stricken');
+      await expect(page.getByDefinitionTerm('Duration (time)'), {
+        message: 'Shows the duration',
+      }).toHaveText('12h 32m 20s');
     });
   });
 });
