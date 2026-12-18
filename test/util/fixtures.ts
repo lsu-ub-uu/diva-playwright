@@ -503,7 +503,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       .update(fs.readFileSync(path.join(__dirname, '../assets/dog.jpg')))
       .digest('hex');
 
-    const { id: binaryId, delete: deleteBinary, responseBody: binaryResponse } = await createRecordFromXML(
+    const { id: binaryId, responseBody: binaryResponse } = await createRecordFromXML(
       request,
       '../testData/binary.xml',
       'binary',
@@ -571,24 +571,31 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
     // Run test
     await use(updateResponseBody.record.data);
     // Clean up
-
-    const deleteResponse = await request.post(`${CORA_API_URL}/record/diva-output`, {
-      data: xml,
+    const updatedRecordWithoutAttachments: DataGroup = structuredClone(updateResponseBody.record.data);
+    updatedRecordWithoutAttachments.children = updatedRecordWithoutAttachments.children.filter(
+      (child) => child.name !== 'attachments',
+    );
+    const deleteAttachmentResponse = await request.post(`${CORA_API_URL}/record/diva-output/${getRecordId(responseBody.record.data)}`, {
+      data: updatedRecordWithoutAttachments,
       headers: {
         Accept: 'application/vnd.cora.record+json',
-        'Content-Type': 'application/vnd.cora.recordgroup+xml',
+        'Content-Type': 'application/vnd.cora.recordgroup+json',
         Authtoken: authtoken,
       },
     });
-
-    if (!deleteResponse.ok()) {
-      throw new Error(`Failed to update diva output: ${await deleteResponse.text()}`);
+    if (!deleteAttachmentResponse.ok()) {
+      throw new Error(`Failed to delete diva output: ${await deleteAttachmentResponse.text()}`);
     }
 
-    const deleteResponseBody = await deleteResponse.json();
-    await deleteBinary();
-    await request.delete(deleteResponseBody.record.actionLinks.delete.url, {
+    const deleteResponseBody = await deleteAttachmentResponse.json();
+    console.log('Cleaning up diva output...', JSON.stringify(deleteResponseBody.record.data, null, 2));
+    await request.delete(`${CORA_API_URL}/record/binary/${binaryId}`, {
       headers: { Authtoken: authtoken },
+    });
+    await request.delete(`${CORA_API_URL}/record/diva-output/${getRecordId(responseBody.record.data)}`, {
+      headers: {
+        Authtoken: authtoken,
+      },
     });
   },
 
