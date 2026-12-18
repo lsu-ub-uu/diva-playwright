@@ -306,13 +306,38 @@ test.describe('View output', () => {
       );
     });
 
-    /* test('shows report with binary', async ({ page, divaOutputIds }) => {
-      await page.goto(createUrl(`/diva-output/${divaOutputIds.reportBinary}`));
+    test('shows report with fulltext binary', async ({ page, divaOutputWithBinary }) => {
+      test.setTimeout(60_000);
+      await page.goto(
+        createUrl(`/diva-output/${getRecordId(divaOutputWithBinary)}`),
+      );
 
-      await expect(page.getByRole('heading', { level: 1 }), {
-        message: 'Shows main heading for report with binary',
-      }).toHaveText('TestTitle: TestSubtitle');
-    }); */
+      await expect.poll(async () => {
+        await page.reload();
+        return page.getByRole('img').first().isVisible();
+      }, { timeout: 30_000 }).toBe(true);
+
+      const attachment = page.getByRole('listitem').filter({
+        has: page.getByRole('heading', { name: 'Full text (1.19 MB)', level: 3 }),
+      });
+      const thumbnailLink = attachment.getByRole('link', { name: 'File', exact: true });
+
+      await expect.poll(async () => {
+        await page.reload();
+        return thumbnailLink.isVisible();
+      }, { timeout: 30_000 }).toBe(true);
+
+      await expect(thumbnailLink.getByRole('img', { name: 'File' })).toBeVisible();
+      await expect(thumbnailLink).toHaveAttribute('href', /\/binary\/[^/]+\/master$/);
+      const downloadLink = attachment.getByRole('heading', {
+        name: 'Full text (1.19 MB)',
+        level: 3,
+      }).getByRole('link', { name: 'Full text (1.19 MB)' });
+      await expect(downloadLink).toHaveAttribute('href', (await thumbnailLink.getAttribute('href'))!);
+      await attachment.getByRole('button', { name: 'Attachment information' }).click();
+      await expect(getByDefinitionTerm(attachment, 'File display name')).toHaveText('Fulltext displayLabel');
+      await expect(attachment.getByText('JPEG', { exact: true })).toBeVisible();
+    });
   });
 
   test.describe('Degree project', () => {

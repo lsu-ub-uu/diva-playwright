@@ -5,11 +5,12 @@ import {
   Locator,
   type Page,
 } from '@playwright/test';
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { createDivaOutput } from '../testData/divaOutput';
 import type { DataGroup, RecordWrapper } from './coraTypes';
-import { getFirstDataAtomicValueWithNameInData } from './coraUtils';
+import { getFirstDataAtomicValueWithNameInData, getRecordId } from './coraUtils';
 
 interface CoraData {
   name: string;
@@ -124,7 +125,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
   authtoken: [
     // Playwright requires fixture parameters to be destructured.
     // eslint-disable-next-line no-empty-pattern
-    async ({}, use) => {
+    async ({ }, use) => {
       const deploymentInfoRes = await fetch(`${CORA_API_URL}/`, {
         headers: {
           Accept: 'application/vnd.cora.deploymentInfo+json',
@@ -132,7 +133,7 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
       });
       const deploymentInfo = (await deploymentInfoRes.json()) as DeploymentInfo;
       const playwrightUser = deploymentInfo.exampleUsers.find(
-        (user) => user.loginId === 'playwrightTester@diva.cora.se',
+        (user) => user.loginId === 'divaAdmin@cora.epc.ub.uu.se',
       );
 
       if (!playwrightUser) {
@@ -470,33 +471,16 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
   },
 
   divaOutputWithBinary: async ({ request, authtoken }, use) => {
+
     // Set up
-    const { id: binaryId, delete: deleteBinary } = await createRecordFromXML(
-      request,
-      '../testData/binary.xml',
-      'diva-binary',
-      authtoken,
-    );
-
-    /*     const { id: programmeId, delete: deleteProgramme } =
-      await createRecordFromXML(
-        request,
-        '../testData/vali.xml',
-        'diva-programme',
-        authtoken,
-      ); */
-
     const xml = fs.readFileSync(
       path.join(
         __dirname,
-        '../testData/validationTypes/diva_report-with-binary.xml',
+        '../testData/validationTypes/publication_report-binary.xml',
       ),
       'utf-8',
     );
 
-    /*  const updatedXML = xml
-        .replaceAll('{{LINKED_COURSE_ID}}', courseId)
-        .replaceAll('{{LINKED_PROGRAMME_ID}}', programmeId); */
 
     const response = await request.post(`${CORA_API_URL}/record/diva-output`, {
       data: xml,
@@ -513,16 +497,99 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
 
     const responseBody = await response.json();
 
-    // Run test
-    await use(responseBody.record.data);
 
+    const fileSize = fs.statSync(path.join(__dirname, '../assets/dog.jpg')).size.toString();
+    const checkSum = createHash('sha512')
+      .update(fs.readFileSync(path.join(__dirname, '../assets/dog.jpg')))
+      .digest('hex');
+
+    const { id: binaryId, delete: deleteBinary, responseBody: binaryResponse } = await createRecordFromXML(
+      request,
+      '../testData/binary.xml',
+      'binary',
+      authtoken,
+      {
+        '{{HOST_RECORD_ID}}': getRecordId(responseBody.record.data),
+        '{{EXPECTED_FILE_SIZE}}': fileSize,
+        '{{EXPECTED_CHECKSUM}}': checkSum,
+      },
+    );
+    const uploadResponse = await request.post(binaryResponse.record.actionLinks.upload.url, {
+      headers: { Authtoken: authtoken },
+      multipart: {
+        file: {
+          name: 'dog.jpg',
+          mimeType: 'image/jpeg',
+          buffer: fs.readFileSync(path.join(__dirname, '../assets/dog.jpg')),
+        },
+      },
+    });
+    if (!uploadResponse.ok()) {
+      throw new Error(`Failed to upload binary: ${await uploadResponse.text()}`);
+    }
+
+    const updatedRecord: DataGroup = structuredClone(responseBody.record.data);
+    updatedRecord.children.push({
+      name: 'attachments',
+      children: [
+        {
+          name: 'attachment',
+          attributes: { label: 'fullText' },
+          repeatId: '0',
+          children: [
+            {
+              name: 'file',
+              children: [
+                { name: 'linkedRecordType', value: 'binary' },
+                { name: 'linkedRecordId', value: binaryId },
+              ],
+            },
+            { name: 'displayLabel', value: 'Fulltext displayLabel' },
+            { name: 'digitized', value: 'true' },
+            { name: 'printReadyFile', value: 'true' },
+          ],
+        },
+        { name: 'reviewed', value: 'true' },
+      ],
+    });
+
+    const updateResponse = await request.post(`${CORA_API_URL}/record/diva-output/${getRecordId(responseBody.record.data)}`, {
+      data: updatedRecord,
+      headers: {
+        Accept: 'application/vnd.cora.record+json',
+        'Content-Type': 'application/vnd.cora.recordgroup+json',
+        Authtoken: authtoken,
+      },
+    });
+
+    if (!updateResponse.ok()) {
+      throw new Error(`Failed to create diva output: ${await updateResponse.text()}`);
+    }
+
+    const updateResponseBody = await updateResponse.json();
+
+    // Run test
+    await use(updateResponseBody.record.data);
     // Clean up
-    await request.delete(responseBody.record.actionLinks.delete.url, {
+
+    const deleteResponse = await request.post(`${CORA_API_URL}/record/diva-output`, {
+      data: xml,
+      headers: {
+        Accept: 'application/vnd.cora.record+json',
+        'Content-Type': 'application/vnd.cora.recordgroup+xml',
+        Authtoken: authtoken,
+      },
+    });
+
+    if (!deleteResponse.ok()) {
+      throw new Error(`Failed to update diva output: ${await deleteResponse.text()}`);
+    }
+
+    const deleteResponseBody = await deleteResponse.json();
+    await deleteBinary();
+    await request.delete(deleteResponseBody.record.actionLinks.delete.url, {
       headers: { Authtoken: authtoken },
     });
-    await deleteBinary();
-    /* await deleteCourse();
-    await deleteProgramme(); */
   },
 
   divaOutputDoctoralThesisCompilationLinkedData: async (
@@ -741,7 +808,7 @@ async function createRecordFromXML(
     ?.children.find((c: CoraData) => c.name === 'id')?.value;
 
   if (!response.ok()) {
-    throw new Error(`Failed to create diva publisher`);
+    throw new Error(`Failed to create diva ${recordType}`);
   }
 
   return {
@@ -751,9 +818,14 @@ async function createRecordFromXML(
       request.delete(responseBody.record.actionLinks.delete.url, {
         headers: { Authtoken: authtoken },
       }),
+    ...(responseBody.record.actionLinks.upload.url && {
+      upload: () =>
+        request.post(responseBody.record.actionLinks.upload.url, {
+          headers: { Authtoken: authtoken },
+        }),
+    }),
   };
 }
-
 const base64Encode = (str: string) => {
   return Buffer.from(str).toString('base64');
 };

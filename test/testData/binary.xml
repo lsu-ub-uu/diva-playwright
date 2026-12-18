@@ -3,19 +3,20 @@
     <recordInfo>
         <dataDivider>
             <linkedRecordType>system</linkedRecordType>
-            <linkedRecordId>{id}</linkedRecordId>
+            <linkedRecordId>divaData</linkedRecordId>
         </dataDivider>
         <validationType>
             <linkedRecordType>validationType</linkedRecordType>
-            <linkedRecordId>{id}</linkedRecordId>
+            <linkedRecordId>genericBinary</linkedRecordId>
         </validationType>
         <visibility>published</visibility>
         <hostRecord>
-            <linkedRecordType>{recordType}</linkedRecordType>
-            <linkedRecordId>{id}</linkedRecordId>
+            <linkedRecordType>diva-output</linkedRecordType>
+            <linkedRecordId>{{HOST_RECORD_ID}}</linkedRecordId>
         </hostRecord>
+        <status>created</status>
     </recordInfo>
-    <originalFileName>somefile.png</originalFileName>
+    <originalFileName>somefile.jpg</originalFileName>
     <expectedFileSize>{{EXPECTED_FILE_SIZE}}</expectedFileSize>
     <expectedChecksum>{{EXPECTED_CHECKSUM}}</expectedChecksum>
 </binary>
